@@ -99,7 +99,7 @@ login_wp() {
     if [[ -z "$cookie_jar" ]]; then
         cookie_jar="wp-cookie.txt"
     fi    
-    curl -s -c $cookie_jar "$target_url/wp-login.php" > /dev/null
+    curl -s -c $cookie_jar "$target_url/wp-login.php" $proxy_option > /dev/null
     if [[ -z "$username" ]] || [[ -z "$password" ]]; then
         echo "Target username or password needs to be set"
         return 1
@@ -110,6 +110,9 @@ login_wp() {
         $target_url/wp-login.php $proxy_option)
     if [[ $response == *"Dashboard"* ]]; then
         echo "Login successful"
+        return 0
+    elif [[ $response == *"Confirm your administration email"* ]]; then
+        echo "Login successful, but email confirmation required"
         return 0
     else
         echo "Login failed"
@@ -134,7 +137,7 @@ delete_wp_plugin() {
     plugin_page=$(curl -s -b "$cookie_jar" -c "$cookie_jar" "$target_url/wp-admin/plugins.php" $proxy_option | grep "$plugin_name" )
     delete_url=$(echo "$plugin_page" | grep -oP "<span class='delete'><a href=\"\K[^\"]+" | sed 's/\&amp;/\&/g')
     if [[ ! -z "$delete_url" ]]; then
-        echo "Deleting existing plugin"
+        echo "Deleting existing plugin at $delete_url"
         response=$(curl -s -v -b $cookie_jar -c $cookie_jar "$target_url/wp-admin/$delete_url" $proxy_option)
         hidden_inputs=$(get_post_hidden_input_from_response "$response" 2)
         echo "Hidden inputs: $hidden_inputs"
@@ -142,7 +145,9 @@ delete_wp_plugin() {
             echo "Could not find hidden inputs for plugin deletion"
             return 1
         fi
-        local delete_url=$(echo  $response | grep -oP ' action="\K[^"]+' )    
+        local delete_url=$(echo  $response | grep -oP ' action="\K[^"]+' )  
+        delete_url=$(echo "$delete_url" | sed 's/.*wp-admin/\/wp-admin/g')
+        echo "delete_url: $delete_url"  
         response=$(curl -s -b $cookie_jar -c $cookie_jar  "$target_url$delete_url" $proxy_option \
             -d "$hidden_inputs" \
             -d "submit=Yes, Delete these files")
