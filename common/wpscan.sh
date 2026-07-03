@@ -99,9 +99,13 @@ login_wp() {
     if [[ -z "$cookie_jar" ]]; then
         cookie_jar="wp-cookie.txt"
     fi    
-    curl -s -c $cookie_jar "$target_url/wp-login.php" $proxy_option > /dev/null
     if [[ -z "$username" ]] || [[ -z "$password" ]]; then
         echo "Target username or password needs to be set"
+        return 1
+    fi
+    response=$(curl -s -c $cookie_jar "$target_url/wp-login.php" $proxy_option )
+    if [[ -z "$response" ]]; then
+        echo "Failed to get login page"
         return 1
     fi
     echo "Logging in to WordPress at $target_url/wp-login.php"
@@ -132,13 +136,13 @@ delete_wp_plugin() {
             echo "Could not find plugin deactivation URL"
             return 1
         fi
-        response=$(curl -s -v -b $cookie_jar -c $cookie_jar "$target_url/wp-admin/$deactivate_url" $proxy_option)
+        response=$(curl -s -b $cookie_jar -c $cookie_jar "$target_url/wp-admin/$deactivate_url" $proxy_option)
     fi
     plugin_page=$(curl -s -b "$cookie_jar" -c "$cookie_jar" "$target_url/wp-admin/plugins.php" $proxy_option | grep "$plugin_name" )
     delete_url=$(echo "$plugin_page" | grep -oP "<span class='delete'><a href=\"\K[^\"]+" | sed 's/\&amp;/\&/g')
     if [[ ! -z "$delete_url" ]]; then
         echo "Deleting existing plugin at $delete_url"
-        response=$(curl -s -v -b $cookie_jar -c $cookie_jar "$target_url/wp-admin/$delete_url" $proxy_option)
+        response=$(curl -s -b $cookie_jar -c $cookie_jar "$target_url/wp-admin/$delete_url" $proxy_option)
         hidden_inputs=$(get_post_hidden_input_from_response "$response" 2)
         echo "Hidden inputs: $hidden_inputs"
         if [[ -z "$hidden_inputs" ]]; then
@@ -212,7 +216,7 @@ upload_wp_plugin() {
             return 1
         fi
         echo "$activate_url"
-        response=$(curl -s -v -b $cookie_jar -c $cookie_jar "$target_url/wp-admin/$activate_url" $proxy_option)
+        response=$(curl -s -b $cookie_jar -c $cookie_jar "$target_url/wp-admin/$activate_url" $proxy_option)
         echo "$response" > activation_result.txt
     fi
 
