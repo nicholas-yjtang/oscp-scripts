@@ -60,7 +60,10 @@ extract_hidden_input() {
     done | paste -sd ','
 }
 
-
+unescape_html() {
+    local input="$1"
+    echo "$input" | python3 -c "import html, sys; print(html.unescape(sys.stdin.read().strip()))"
+}
 
 get_hidden_inputs() {
     local url="$1"
