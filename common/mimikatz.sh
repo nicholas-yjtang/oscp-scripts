@@ -101,7 +101,7 @@ get_ntlm_hash_from_mimikatz_log_logonpasswords() {
         echo "Target domain must be set before running."
         return 1       
     fi
-    sudo dos2unix "$mimikatz_log" >> /dev/null 2>&1
+    dos2unix "$mimikatz_log" >> /dev/null 2>&1
     ntlm_hash=$(awk '
         /'"$target_username"'/ {
             if (getline > 0 && /'"$target_domain"'/) {            
@@ -129,7 +129,7 @@ get_ntlm_hash_from_mimikatz_log_lsadump() {
         echo "Target username must be set before running."
         return 1
     fi
-    sudo dos2unix "$mimikatz_log" >> /dev/null 2>&1
+    dos2unix "$mimikatz_log" >> /dev/null 2>&1
     domain_sid=$(cat "$mimikatz_log" | grep -oP 'Domain.*/ \K.*')
     ntlm_hash=$(awk '
         /User : '"$target_username"'/ {

@@ -51,7 +51,7 @@ permissions: RC
 debug: true
 EOF
     echo "Starting WebDAV server on port $http_port"
-    docker run -d -p "$http_port":"$http_port" -v "$(pwd)/config.yml:/config.yml:ro" -v "$(pwd):/data" hacdias/webdav:latest -c /config.yml
+    docker run -d --user $(id -u):$(id -g) -p "$http_port":"$http_port" -v "$(pwd)/config.yml:/config.yml:ro" -v "$(pwd):/data" hacdias/webdav:latest -c /config.yml
     docker_id=$(docker ps | grep hacdias/webdav | awk '{print $1}')
     docker logs -f "$docker_id" 2>&1 | tee >(remove_color_to_log >> $log_dir/webdav.log) &
 

@@ -12,7 +12,7 @@ start_responder() {
         echo "Responder is already running."
         return 1
     fi
-    sudo python3 -u /usr/share/responder/Responder.py -I tun0 | tee >(remove_color_to_log >> $responder_log) 
+    sudo /usr/share/responder/Responder.py -I tun0 | tee >(remove_color_to_log >> $responder_log) 
 }
 
 stop_responder() {

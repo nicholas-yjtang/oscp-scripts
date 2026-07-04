@@ -92,7 +92,7 @@ start_neo4j() {
         echo "Neo4j is already running."
         return 0
     fi
-    sudo neo4j start | sudo tee -a "$trail_log" &
+    neo4j start | tee -a "$trail_log" &
 }
 
 stop_neo4j() {
@@ -101,7 +101,7 @@ stop_neo4j() {
         return 0
     fi
     neo4j_pid=$(pgrep -f "neo4j" | head -n 1)
-    sudo kill "$neo4j_pid" | sudo tee -a "$trail_log"
+    kill "$neo4j_pid" | tee -a "$trail_log"
 }
 
 get_bloodhound_version() {

@@ -292,13 +292,19 @@ configure_proxychains() {
     if [[ -z $proxy_type ]]; then
         proxy_type="socks5"
     fi
-
-    configured=$(cat /etc/proxychains4.conf | grep "^$proxy_type" | grep "$proxy_target" | grep "$proxy_port") 
+    if [[ -z $proxychains_conf_file ]]; then
+        proxychains_conf_file="$HOME/.proxychains/proxychains.conf"
+    fi
+    if [[ ! -f "$proxychains_conf_file" ]]; then
+        echo "Proxychains configuration file not found at $proxychains_conf_file. Please install proxychains and create the configuration file."
+        return 1
+    fi
+    configured=$(cat "$proxychains_conf_file" | grep "^$proxy_type" | grep "$proxy_target" | grep "$proxy_port") 
     if [[ -z "$configured" ]]; then
-        sudo sed -i -E '/^socks.*/d' /etc/proxychains4.conf
-        sudo sed -i -E '/^http.*/d' /etc/proxychains4.conf
+        sed -i -E '/^socks.*/d' "$proxychains_conf_file"
+        sed -i -E '/^http.*/d' "$proxychains_conf_file"
         echo "Configuring proxychains for $proxy_target:$proxy_port"
-        echo "$proxy_type $proxy_target $proxy_port" | sudo tee -a /etc/proxychains4.conf > /dev/null
+        echo "$proxy_type $proxy_target $proxy_port" | tee -a "$proxychains_conf_file" > /dev/null
     else
         echo "Proxychains already configured for $proxy_target:$proxy_port"
     fi

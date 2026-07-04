@@ -468,7 +468,7 @@ hashcat_generic() {
         hashcat_rule_option="-r $hashcat_rule"
     fi
     echo "$hash_file found, running hashcat for hash mode $hash_mode"
-    sudo dos2unix "$hash_file"
+    dos2unix "$hash_file"
     local hashcat_cmd="hashcat -m $hash_mode $hash_file $hashcat_wordlist $hashcat_rule_option $hashcat_addition_options --force"
     local hashcat_show_cmd="hashcat --show -m $hash_mode $hash_file"
     echo "$hashcat_cmd"
