@@ -531,3 +531,12 @@ enumerate_basic_authentication() {
     fi
 
 }
+
+get_php_filterread() {
+    local file=$1
+    if [[ -z "$file" ]]; then
+        echo "File is not set."
+        return 1
+    fi
+    echo "php://filter/read=convert.base64-encode/resource=$file"
+}
