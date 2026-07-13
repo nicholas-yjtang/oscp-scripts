@@ -17,7 +17,7 @@ snmp_enumerate() {
         echo "Running SNMP enumeration with proxychains"
         proxychain_command="proxychains -q "
     fi
-    if $proxychain_command nc -nuvz -w 3 $target_ip 161; then
+    if $proxychain_command nmap -sU -p 161 --open $target_ip | grep -q '161/udp open'; then
         echo "SNMP service is running on $target_ip"
         results=$($proxychain_command onesixtyone -c /usr/share/seclists/Discovery/SNMP/snmp-onesixtyone.txt $target_ip | grep $target_ip)
         echo "$results" | tee >(remove_color_to_log >> $log_dir/snmp_enumeration_${target_ip}.log)
