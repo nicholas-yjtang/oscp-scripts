@@ -8,6 +8,8 @@ source "$SCRIPTDIR/general.sh"
 source "$SCRIPTDIR/mimikatz.sh"
 # shellcheck source=~/oscp/scripts/common/john.sh
 source "$SCRIPTDIR/john.sh"
+# shellcheck source=~/oscp/scripts/common/netexec.sh
+source "$SCRIPTDIR/netexec.sh"
 
 use_host_for_cracking() {
     if [[ ! -z "$host_username" ]] && [[ ! -z "$host_computername" ]]; then
@@ -121,60 +123,6 @@ run_grafana_decrypt() {
     python3 grafana_decrypt.py 
 }
 
-run_netexec() {
-    if [[ -z "$netexec_protocol" ]]; then
-        netexec_protocol=smb
-    fi
-    if [[ -z "$target_ip" ]]; then
-        echo "Target IPs must be set before running netexec."
-        return 1
-    fi
-    local netexec_user_options=""
-    if [[ -z "$username" ]]; then
-        username="usernames.txt"
-    fi
-    if [[ ! -z "$username" ]]; then
-        netexec_user_options="-u $username"
-        echo "Using $netexec_user_options"
-    fi
-    local netexec_password_options=""
-    if [[ -z "$password" ]]; then
-        password="passwords.txt"
-        if [[ ! -f "$password" ]]; then
-            echo "Password file $password not found. Assuming you wanted blank password"
-            password=""
-        fi
-    fi
-    if [[ ! -z "$domain" ]]; then
-        netexec_additional_options+=" -d $domain"
-        echo "Using domain $domain"
-    fi
-    netexec_password_options="-p \"$password\""
-    echo "Using $netexec_password_options"
-    if [[ ! -z "$ntlm_hash" ]]; then
-        netexec_password_options="-H $ntlm_hash"
-        echo "Using NTLM hash for authentication."
-    fi
-    local proxychain_command=""
-    if [[ ! -z "$use_proxychain" ]] && [[ "$use_proxychain" == "true" ]]; then
-        proxychain_command="proxychains -q "
-        echo "Running netexec with proxychains"
-    fi
-    local log_file=""
-    if [[ -z $log_file ]]; then
-        log_file="$log_dir/netexec_$target_ip.log"
-    fi
-    if [[ ! -z $run_cmd ]] && [[ "$run_cmd" == "true" ]]; then
-        netexec_additional_options+=" -X \"$cmd\""
-    fi
-    if [[ $password == "/usr/share/wordlists/rockyou.txt" ]]; then
-        netexec_additional_options+=" --ignore-pw-decoding"
-    fi
-    eval_string="${proxychain_command}netexec $netexec_protocol $target_ip $netexec_user_options $netexec_password_options $netexec_additional_options"
-    echo "$eval_string"
-    eval "$eval_string" | tee >(remove_color_to_log >> "$log_file")
-    #eval ${proxychain_command}netexec $netexec_protocol $target_ip $netexec_user_options $netexec_password_options $netexec_additional_options
-}
 
 trim_rockyou() {
     local minimal_characters=$1
@@ -185,33 +133,6 @@ trim_rockyou() {
     awk "length(\$0) >= $minimal_characters" /usr/share/wordlists/rockyou.txt > rockyou_${minimal_characters}plus.txt
 }
 
-run_simple_brute_list() {
-    if [[ -z $username ]]; then
-        echo "Username list must be provided for simple brute force."
-        return 1
-    fi
-    if [[ ! -f $username ]]; then
-        echo "Username file $username not found."
-        return 1
-    fi
-    while read -r user; do
-        run_simple_brute "$user"
-    done < "$username"
-}
-
-run_simple_brute() {
-    local username=$1
-    if [[ -z "$username" ]]; then
-        echo "Username must be provided for simple brute force."
-        return 1
-    fi
-    echo $username > temp_passwords.txt
-    echo $username | rev >> temp_passwords.txt
-    echo password >> temp_passwords.txt
-    password=temp_passwords.txt
-    run_netexec
-
-}
 
 perform_kdbx_recovery() {
     if [[ ! -f $kdbx_file ]]; then
