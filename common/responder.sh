@@ -12,6 +12,12 @@ start_responder() {
         echo "Responder is already running."
         return 1
     fi
+    if grep -q "line_buffering=True" /usr/share/responder/Responder.py; then
+        echo "Responder is already configured for line buffering."
+    else
+        echo "Configuring Responder for line buffering..."
+        sudo sed -E -i '/import ssl/a import sys\nsys.stdout.reconfigure(line_buffering=True)' /usr/share/responder/Responder.py
+    fi
     sudo /usr/share/responder/Responder.py -I tun0 | tee >(remove_color_to_log >> $responder_log) 
 }
 
