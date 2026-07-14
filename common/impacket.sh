@@ -237,6 +237,14 @@ run_impacket_kerberoast() {
     run_impacket "impacket-GetUserSPNs" "-request $1"
 }
 
+run_impacket_getspns() {
+    echo "Running Impacket GetUserSPNs..."
+    hash_file=""
+    target_ip=""
+    output_hashes="false"
+    run_impacket "impacket-GetUserSPNs"
+}
+
 run_impacket_lookupsid() {
     echo "Running Impacket LookUpSID..."
     hash_file=""
