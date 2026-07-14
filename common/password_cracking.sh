@@ -189,7 +189,7 @@ create_password_list() {
     if [[ ! -f "$password_rules_basic" ]]; then
         echo "Creating basic password rules file $password_rules_basic"
         echo ':' > "$password_rules_basic"
-        basic_functions=('l' 'u' 'c' 'C' )
+        basic_functions=('l' 'u' 'c')
         for function in "${basic_functions[@]}"; do
             echo "$function" >> "$password_rules_basic"
         done
@@ -258,7 +258,31 @@ create_password_list() {
         password_file="passwords.txt"
         echo "No password file provided, using default $password_file"
     fi
-    hashcat --stdout "$password_input_file" -r "$password_rules_reverse" -r "$password_rules_basic" -r "$password_rules_underscore" -r "$password_rules_year"  $password_rules_specialcharacters_options $password_rules_toggle_options | sort -u > "$password_file"
+    local rules=""
+    if [[ -z $rules_options ]]; then
+        rules_options="basic,years"
+    fi
+    if [[ "$rules_options" == *"basic"* ]]; then
+        rules+=" -r $password_rules_basic"
+    fi
+        if [[ "$rules_options" == *"reverse"* ]]; then
+        rules+=" -r $password_rules_reverse"
+    fi
+    if [[ "$rules_options" == *"underscore"* ]]; then
+        rules+=" -r $password_rules_underscore"
+    fi
+    if [[ "$rules_options" == *"years"* ]]; then
+        rules+=" -r $password_rules_year"
+    fi
+    if [[ "$rules_options" == *"specialcharacters"* ]]; then
+        rules+=" $password_rules_specialcharacters_options"
+    fi
+    if [[ "$rules_options" == *"toggle"* ]]; then
+        rules+=" $password_rules_toggle_options"
+    fi
+    
+    echo "Generating password list from $password_input_file with rules: $rules"
+    hashcat --stdout "$password_input_file" $rules | sort -u > "$password_file"
 }
 
 get_ntlm_hashes_from_ntds() {
