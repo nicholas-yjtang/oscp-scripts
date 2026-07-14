@@ -1,5 +1,7 @@
 #!/bin/bash
 SCRIPTDIR=$(dirname "${BASH_SOURCE[0]}")
+source "$SCRIPTDIR/.env"
+
 windows_escalate_strategy() {
     echo "If access is not powershell (net cat, winrm), try to get the password via responder"
     echo "start_responder"
@@ -755,4 +757,18 @@ perform_seTcb_escalation() {
     echo ".\seTcb.exe group \"cmd /c net localgroup administrators $username /add\""
     popd || return 1
 
+}
+
+run_ilspy() {
+    local exe_file="$1"
+    if [[ -z "$exe_file" ]]; then
+        echo "Executable file is required"  
+        return 1
+    fi
+    if [[ ! -f "$exe_file" ]]; then
+        echo "Executable file $exe_file does not exist"
+        return 1
+    fi
+    local src_file=$(basename "$exe_file" .exe)
+    $ilspy_cmd -o "$src_file" "$exe_file" 
 }
