@@ -7,9 +7,17 @@ run_hydra_generic() {
         return 1
     fi
     local service="$1"
-    if [[ -z $target_ip ]]; then
-        target_ip=$ip
-        echo "Target IP not provided, using default IP: $target_ip"
+    local target_server=""
+    if [[ -z $target_host ]]; then
+        echo "Target host not provided, using default host"
+        if [[ -z $target_ip ]]; then
+            echo "Target IP not provided, using default IP"
+            target_server=$ip
+        else
+            target_server=$target_ip
+        fi
+    else
+        target_server=$target_host
     fi
     if [[ -z $target_port ]]; then
         target_port=80
@@ -23,7 +31,7 @@ run_hydra_generic() {
         password=passwords.txt
         echo "Password not provided, using default password list: $password"
     fi    
-    local hydra_log="hydra_${service}_${target_ip}_${target_port}_${username}_${password}"
+    local hydra_log="hydra_${service}_${target_server}_${target_port}_${username}_${password}"
     if [[ ! -z $target_path ]]; then
         hydra_log+="${target_path}"
     fi
@@ -31,7 +39,7 @@ run_hydra_generic() {
     hydra_log+=".log"
     hydra_log="$log_dir/$hydra_log"
     if [[ -f $hydra_log ]]; then
-        echo "Hydra log for $target_ip:$target_port with username $username and password $password already exists, skipping hydra"
+        echo "Hydra log for $target_server:$target_port with username $username and password $password already exists, skipping hydra"
         return 0
     fi
     local hydra_user_option=""
@@ -52,10 +60,10 @@ run_hydra_generic() {
     else
         service_params=":$target_service_params"
     fi
-    if [[ -z $hydra_continue_on_success ]] || [[ "$hydra_continue_on_success" == "true" ]]; then
+    if [[ -z $hydra_continue_on_success ]] || [[ "$hydra_continue_on_success" == "false" ]]; then
         hydra_additional_params+=" -f"
     fi
-    local hydra_cmd="hydra $hydra_user_option $hydra_password_option -V -o \"$hydra_log\" \"$service://$target_ip:$target_port${target_path}${service_params}\" $hydra_additional_params"
+    local hydra_cmd="hydra $hydra_user_option $hydra_password_option -V -o \"$hydra_log\" \"$service://$target_server:$target_port${target_path}${service_params}\" $hydra_additional_params"
     echo $hydra_cmd
     eval $hydra_cmd
 
@@ -118,9 +126,8 @@ set_default_hydra_post_params() {
         hydra_error_string="Invalid username or password"
         echo "Hydra error string not provided, using default error string: $hydra_error_string"
     fi
-    if [[ -z $target_service_params ]]; then
-        target_service_params="$hydra_username_field=^USER^&$hydra_password_field=^PASS^:$hydra_error_string"
-    fi
+    target_service_params="$hydra_username_field=^USER^&$hydra_password_field=^PASS^:$hydra_error_string"
+    
 }
 
 run_hydra_http_post_form() {

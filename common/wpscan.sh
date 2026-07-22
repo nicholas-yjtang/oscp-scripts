@@ -330,7 +330,7 @@ perform_cve_2025_39538() {
     popd || return 1
 }
 
-perform_cve_2019_9978() {
+perform_cve_2019_9978_() {
     local cve_dir="CVE-2019-9978"
     local url="https://github.com/hash3liZer/CVE-2019-9978/archive/refs/heads/master.zip"
     if [[ ! -d "$cve_dir" ]]; then
