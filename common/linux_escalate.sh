@@ -135,31 +135,6 @@ create_linux_exploits_generic() {
     echo "make"    
 }
 
-create_redis_module() {
-    echo "Creating Redis module shared library..."
-    exploit_dir="exploit_redis_module"
-    if [[ ! -d $exploit_dir ]]; then
-        mkdir "$exploit_dir"
-    fi
-    local redismodule_header_url="https://raw.githubusercontent.com/RedisLabsModules/RedisModulesSDK/refs/heads/master/"
-    if [[ -z $redis_version ]]; then
-        redismodule_header_url+="redismodule.h"
-        redis_version="latest"
-    else 
-        redismodule_header_url+="$redis_version/redismodule.h"
-    fi
-    if [[ ! -f "$exploit_dir/redismodule.h" ]]; then
-        wget "$redismodule_header_url" -O "$exploit_dir/redismodule.h"
-    fi
-    linux_c_file_name="redis_module.c"
-    if [[ -z $exploit_output ]]; then
-        exploit_output="redis_module.so"
-    fi
-    compile_command="gcc -o $exploit_output -shared -fPIC $linux_c_file_name"
-    compile_exploit=true
-    create_linux_exploits_generic
-
-}
 create_linux_executable() {
     echo "Creating Linux executable..."
     exploit_dir="exploit_executable"
