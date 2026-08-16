@@ -87,6 +87,31 @@ run_ntlm_theft() {
     popd || exit 1
 
 }
+
+initialize_phising_email() {
+    if [[ -z "$target_email" ]]; then
+        echo "Target email is not set. Please set it before sending the email."
+        return 1
+    fi
+    if [[ -z "$sender_email" ]]; then
+        echo "Sender email is not set. Please set it before sending the email."
+        return 1
+    fi
+    if [[ -z "$smtp_server" ]]; then
+        echo "SMTP server is not set. Please set it before sending the email."
+        return 1
+    fi
+    if [[ -z "$smtp_username" ]]; then
+        echo "SMTP username is not set. Ensure that this is your intention."
+    fi
+    if [[ -z "$smtp_password" ]]; then
+        echo "SMTP password is not set. Ensure that this is your intention"
+    fi
+    if [[ -z "$email_header" ]]; then
+        echo "Creating email header file."
+        email_header="Subject: Staging Script"
+    fi    
+}
 send_phishing_email() {
 
     if [[ -z "$attachment_type" ]]; then
@@ -127,28 +152,7 @@ send_phishing_email() {
         attach_type_option="--attach-type application/vnd.oasis.opendocument.spreadsheet"
         attachment=output.ods
     fi
-    if [[ -z "$target_email" ]]; then
-        echo "Target email is not set. Please set it before sending the email."
-        return 1
-    fi
-    if [[ -z "$sender_email" ]]; then
-        echo "Sender email is not set. Please set it before sending the email."
-        return 1
-    fi
-    if [[ -z "$smtp_server" ]]; then
-        echo "SMTP server is not set. Please set it before sending the email."
-        return 1
-    fi
-    if [[ -z "$smtp_username" ]]; then
-        echo "SMTP username is not set. Ensure that this is your intention."
-    fi
-    if [[ -z "$smtp_password" ]]; then
-        echo "SMTP password is not set. Ensure that this is your intention"
-    fi
-    if [[ -z "$email_header" ]]; then
-        echo "Creating email header file."
-        email_header="Subject: Staging Script"
-    fi
+    initialize_phising_email
     if [[ ! -f email_body.txt ]]; then
         echo "Creating email body file."
         echo "Hey!" > email_body.txt
@@ -193,6 +197,8 @@ get_xls_macro() {
 
 }
 
+
+
 generate_odt() {
     echo "Generating ODT file with reverse shell payload."
     cp $SCRIPTDIR/../python/generate_od.py .
@@ -235,3 +241,152 @@ if [[ "${BASH_SOURCE[0]}" == "$0" ]]; then
     fi
     echo "Usage: $0 {get_config_library|generate_windows_shortcut [shortcut_name]}"
 fi
+
+create_email_from_template() {
+    if [[ -z $EVENT_TEXT ]]; then
+        generate_event_text
+        echo "EVENT_TEXT is not set. Using default event text."
+    fi
+    if [[ -z $EVENT_URL ]]; then
+        if [[ -z $host_ip ]]; then
+            host_ip=$(get_host_ip)
+        fi
+        EVENT_URL="http://$host_ip"
+        echo "EVENT_URL is not set. Using default event URL: $EVENT_URL"
+    fi
+    if [[ -z $email_filename ]]; then
+        email_filename="email-template.html"
+        echo "email_filename is not set. Using default: $email_filename"
+    fi
+    cp $SCRIPTDIR/../html/email-template.html "$email_filename"
+    local EVENT_TEXT_ESCAPED=$(echo "$EVENT_TEXT" | sed -z 's/\n/<br>/g')
+    EVENT_TEXT_ESCAPED=$(escape_sed "$EVENT_TEXT_ESCAPED")
+    local EVENT_URL_ESCAPED=$(escape_sed "$EVENT_URL")
+    echo "EVENT_TEXT_ESCAPED: $EVENT_TEXT_ESCAPED"
+    echo "EVENT_URL_ESCAPED: $EVENT_URL_ESCAPED"
+    sed -E -i -z "s/\{EVENT_TEXT\}/$EVENT_TEXT_ESCAPED/g" "$email_filename"
+    sed -E -i "s/\{EVENT_URL\}/$EVENT_URL_ESCAPED/g" "$email_filename"
+
+}
+
+create_meeting_from_template() {
+    if [[ -z $ics_filename ]]; then
+        ics_filename="calendar-template.ics"
+        echo "ics_filename is not set. Using default: $ics_filename"
+    fi
+    cp $SCRIPTDIR/../ics/calendar-template.ics "$ics_filename"
+    if [[ -z $domain ]]; then
+        domain="example.com"
+        echo "Domain is not set. Using default domain: $domain"
+    fi
+    if [[ -z $DTSTART ]]; then
+        DTSTART=$(date -u +"%Y%m%dT%H%M%SZ")
+        echo "DTSTART is not set. Using current UTC time: $DTSTART"
+    fi
+    if [[ -z $DTEND ]]; then
+        STARTDATE=$(python3 -c "from datetime import datetime; print((datetime.fromisoformat('$DTSTART')).isoformat())")
+        DTEND=$(date -u -d "$STARTDATE + 1 hour" +"%Y%m%dT%H%M%SZ")
+        echo "DTEND is not set. Using DTSTART + 1 hour: $DTEND"
+    fi
+    if [[ -z $DTSTAMP ]]; then
+        DTSTAMP=$(date -u +"%Y%m%dT%H%M%SZ")
+        echo "DTSTAMP is not set. Using current UTC time: $DTSTAMP"
+    fi
+    if [[ -z $ORGNAIZER_NAME ]]; then
+        ORGANIZER_NAME="Organizer"
+        echo "ORGANIZER_NAME is not set. Using default: $ORGANIZER_NAME"
+    fi
+    if [[ -z $ORGANIZER_EMAIL ]]; then
+        ORGANIZER_EMAIL="organizer@$domain"
+        echo "ORGANIZER_EMAIL is not set. Using default: $ORGANIZER_EMAIL"
+    fi
+    UUID=$(uuidgen)
+    if [[ -z $ATTENDEES ]]; then
+        generate_meeting_attendees        
+    fi
+    if [[ -z $DESCRIPTION ]]; then
+        DESCRIPTION="Meeting Description"
+    fi
+    if [[ -z $SUMMARY ]]; then
+        SUMMARY="Meeting Summary"
+    fi
+    DTSTART_ESCAPED=$(escape_sed "$DTSTART")
+    DTEND_ESCAPED=$(escape_sed "$DTEND")
+    DTSTAMP_ESCAPED=$(escape_sed "$DTSTAMP")
+    ORGANIZER_NAME_ESCAPED=$(escape_sed "$ORGANIZER_NAME")
+    ORGANIZER_EMAIL_ESCAPED=$(escape_sed "$ORGANIZER_EMAIL")
+    UUID_ESCAPED=$(escape_sed "$UUID")
+    ATTENDEES_ESCAPED=$(echo -n "$ATTENDEES" | sed -z 's/\n/\\n/g')
+    DESCRIPTION_ESCAPED=$(escape_sed "$DESCRIPTION")
+    SUMMARY_ESCAPED=$(escape_sed "$SUMMARY")
+    sed -E -i "s/\{DTSTART\}/$DTSTART_ESCAPED/g" "$ics_filename"
+    sed -E -i "s/\{DTEND\}/$DTEND_ESCAPED/g" "$ics_filename"
+    sed -E -i "s/\{DTSTAMP\}/$DTSTAMP_ESCAPED/g" "$ics_filename"
+    sed -E -i "s/\{ORGANIZER_NAME\}/$ORGANIZER_NAME_ESCAPED/g" "$ics_filename"
+    sed -E -i "s/\{ORGANIZER_EMAIL\}/$ORGANIZER_EMAIL_ESCAPED/g" "$ics_filename"
+    sed -E -i "s/\{UID\}/$UUID_ESCAPED/g" "$ics_filename"
+    sed -E -i "s/\{ATTENDEES\}/$ATTENDEES_ESCAPED/g" "$ics_filename"
+    sed -E -i "s/\{DESCRIPTION\}/$DESCRIPTION_ESCAPED/g" "$ics_filename"
+    sed -E -i "s/\{SUMMARY\}/$SUMMARY_ESCAPED/g" "$ics_filename"
+
+}
+
+generate_event_text() {
+    EVENT_TEXT="Dear colleague,
+
+We would like to inform you about an important HR meeting regarding recent company-wide changes and policies. Your attendance is highly encouraged as we will be discussing essential updates that impact all employees.
+
+Topics will include:
+
+- Organizational restructuring
+- New employee benefits package
+- Updates to leave policies
+- Changes to the remote work policy
+
+This meeting is a priority and will be your opportunity to ask any questions or raise concerns.
+
+We look forward to your participation.
+
+Best regards,
+HR Team"
+    
+}
+generate_meeting_attendees() {
+    if [[ -z $domain ]]; then
+        domain="example.com"
+        echo "Domain is not set. Using default domain: $domain"
+    fi
+    if [[ -z $ATTENDEES_LIST ]]; then
+        ATTENDEES_LIST=("ceo@$domain" "cfo@$domain" "cto@$domain")
+    fi
+    local attendees=""
+    for i in "${ATTENDEES_LIST[@]}"; do
+        attendees+="ATTENDEE;CUTYPE=INDIVIDUAL;ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED;RSVP=FALSE;X-NUM-GUESTS=0;CN=$i:mailto:$i"$'\n'
+    done
+    ATTENDEES=$(echo -n "$attendees")
+    echo "Generated attendees list: $ATTENDEES"
+
+}
+
+run_send_phising_calendar_invite() {
+    create_email_from_template
+    create_meeting_from_template
+    if [[ -z $email_header ]]; then
+        email_header="Subject: Urgent HR meeting"
+        echo "Email header is not set. Using default: $email_header"
+    fi
+    initialize_phising_email
+    local smtp_authentication=""
+    if [[ ! -z "$smtp_username" ]] && [[ ! -z "$smtp_password" ]]; then
+        smtp_authentication="--auth LOGIN --auth-user $smtp_username --auth-password $smtp_password"
+    fi
+    local proxychain_command=""
+    if [[ ! -z $use_proxychain ]] && [[ $use_proxychain == "true" ]]; then
+        proxychain_command="proxychains -q "
+        echo "Using proxychains for sending email."
+    else
+        proxychain_command=""
+    fi    
+    ${proxychain_command}sendEmail -s "$smtp_server" -t "$target_email" -f "$sender_email" -u $email_header -o message-content-type=html -o message-file="$email_filename" -a "$ics_filename" $smtp_authentication
+
+}

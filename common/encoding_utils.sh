@@ -158,16 +158,28 @@ encode_powershell() {
     fi
     local encoded_string=""
     encoded_string=$(echo "$input_string" | iconv -t UTF-16LE | base64 | tr -d '\n')
-    if [[ ! -z "$encoding_type" ]] && [[ "$encoding_type" == "simple" ]]; then
-        echo "powershell -ec $encoded_string"
-    elif [[ ! -z "$encoding_type" ]] && [[ "$encoding_type" == "short" ]]; then
-        echo "$encoded_string"
-    elif [[ ! -z "$encoding_type" ]] && [[ "$encoding_type" == "long" ]]; then
+    local powershell_cmd=""
+    if [[ ! -z "$encoding_type" ]] && [[ "$encoding_type" == *"simple"* ]]; then
+        powershell_cmd="powershell -ec $encoded_string"
+    elif [[ ! -z "$encoding_type" ]] && [[ "$encoding_type" == *"short" ]]; then
+        powershell_cmd="$encoded_string"
+    elif [[ ! -z "$encoding_type" ]] && [[ "$encoding_type" == *"long"* ]]; then
         encoded_string=$(echo "$input_string" | base64 | tr -d '\n')
-        echo "powershell -Command \"\$Bytes=[System.Convert]::FromBase64String('$encoded_string');\$DecodedCommand=[System.Text.Encoding]::UTF8.GetString(\$Bytes);Invoke-Expression \$DecodedCommand\""
-    else
-        echo "powershell -ep bypass -w hidden -nop -nol -noni -ec $encoded_string"
+        powershell_cmd="powershell -Command \"\$Bytes=[System.Convert]::FromBase64String('$encoded_string');\$DecodedCommand=[System.Text.Encoding]::UTF8.GetString(\$Bytes);Invoke-Expression \$DecodedCommand\""
     fi
+    if [[ ! -z $powershell_cmd ]]; then
+        echo "$powershell_cmd"
+        return 0
+    fi
+    if [[ ! -z $encoding_type ]] && [[ $encoding_type == *"background.ps"* ]]; then
+        powershell_cmd="Start-Process powershell -ArgumentList '-ep bypass -w hidden -nop -nol -noni -ec $encoded_string' -WindowStyle Hidden"
+    elif [[ ! -z $encoding_type ]] && [[ $encoding_type == *"background.cmd"* ]] && [[ $encoding_type != *"short"* ]]; then
+        powershell_cmd="start /b powershell -ep bypass -w hidden -nop -nol -noni -ec $encoded_string"
+    else
+        powershell_cmd="powershell -ep bypass -w hidden -nop -nol -noni -ec $encoded_string"
+    fi    
+
+    echo "$powershell_cmd"
 }
 
 decode_powershell() {

