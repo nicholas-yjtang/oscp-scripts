@@ -2,7 +2,7 @@ using System;
 using System.Runtime.InteropServices;
 using System.Diagnostics;
 
-namespace msfrunner
+namespace Injection
 {
     class Program
     {
