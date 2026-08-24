@@ -109,10 +109,22 @@ run_hydra_mysql() {
     run_hydra_generic "mysql"
 }
 
+run_hydra_imap() {
+    if [[ -z $target_port ]]; then
+        target_port=143
+        echo "Target port not provided, using default port: $target_port"
+    fi
+    run_hydra_generic "imap"
+}
+
 set_default_hydra_post_params() {
     if [[ -z $target_path ]]; then
         target_path="/login"
         echo "Target path not provided, using default path: $target_path"
+    else
+        if [[ $target_path != "/"* ]]; then
+            target_path="/$target_path"
+        fi
     fi
     if [[ -z $hydra_username_field ]]; then
         hydra_username_field="username"
@@ -126,8 +138,42 @@ set_default_hydra_post_params() {
         hydra_error_string="Invalid username or password"
         echo "Hydra error string not provided, using default error string: $hydra_error_string"
     fi
-    target_service_params="$hydra_username_field=^USER^&$hydra_password_field=^PASS^:$hydra_error_string"
+    if [[ ! -z $hydra_additional_post_params ]]; then
+        echo "Going to insert hydra additional post params $hydra_additional_post_params"
+        if [[ $hydra_additional_post_params != "&"* ]]; then
+            hydra_additional_post_params="&$hydra_additional_post_params"
+        fi
+    fi
+    if [[ ! -z $hydra_optional_params ]]; then
+        echo "Going to insert hydra optional params $hydra_optional_params"
+        if [[ $hydra_optional_params != ":"* ]]; then
+            hydra_optional_params=":$hydra_optional_params"
+        fi
+    fi 
+    target_service_params="$hydra_username_field=^USER^&$hydra_password_field=^PASS^$hydra_additional_post_params$hydra_optional_params:$hydra_error_string"
     
+}
+
+set_use_csrf_token() {
+    if [[ ! -z "$uses_csrf_token" ]] && [[ "$uses_csrf_token" == "true" ]]; then
+        if [[ -z $target_path ]]; then
+            echo "Target path is missing. Please provide the target_path"
+            return 1
+        fi
+        if [[ -z $target_form ]]; then
+            echo "target form is missing"
+            return 1
+        fi
+        local login_url="http://$ip:$target_port/$target_path"
+        echo "Using the login_url=$login_url"
+        hydra_additional_post_params=$(get_post_hidden_inputs "$login_url" "$target_form")
+        if [[ -z "$hydra_additional_post_params" ]]; then
+            echo "Unable to get any hidden inputs."
+            return 1
+        fi
+        hydra_optional_params="H=Cookie: $(cat $cookie_jar | grep $ip | awk '{print $6 "=" $7}')"
+        echo "Using hydra_optional_params=$hydra_optional_params"
+    fi
 }
 
 run_hydra_http_post_form() {
@@ -135,6 +181,7 @@ run_hydra_http_post_form() {
         target_port=80
         echo "Target port not provided, using default port: $target_port"
     fi
+    set_use_csrf_token
     set_default_hydra_post_params
     run_hydra_generic "http-post-form"
 }
@@ -144,6 +191,7 @@ run_hydra_https_post_form() {
         target_port=443
         echo "Target port not provided, using default port: $target_port"
     fi
+    set_use_csrf_token
     set_default_hydra_post_params
     run_hydra_generic "https-post-form"
 }
