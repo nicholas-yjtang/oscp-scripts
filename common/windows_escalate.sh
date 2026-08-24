@@ -237,6 +237,27 @@ build_dotnet() {
     touch "$dotnet_project_name.done"
 }
 
+run_dotnet() {
+    local dotnet_project_name="$1"
+    if [[ -z "$dotnet_project_name" ]]; then
+        echo "Project name is required"
+        return 1
+    fi
+    if [[ -z $target_command ]]; then
+        echo "Target command is required"
+        return 1
+    fi
+    local command="tar -xf $target_zip_file"
+    command+=" && cd $target_build_dir && $target_command"
+    local zip_command="tar -a -c -f $target_zip_file $target_build_dir"
+    echo "Command to run on target: $command"
+    echo "Zip command to run on target: $zip_command"
+    scp "$target_zip_file" "$windows_username@$windows_computername:~/$target_zip_file"
+    ssh $windows_username@$windows_computername "$command"
+    ssh $windows_username@$windows_computername "$zip_command"
+    scp "$windows_username@$windows_computername:~/$target_zip_file" .
+}
+
 create_run_windows_exe() {
     local command=""
     if [[ ! -z "$cmd" ]] && [[ -z "$command" ]]; then
@@ -278,6 +299,7 @@ create_run_windows_dll() {
     echo "The length of the cmd string is: $string_length" >> $trail_log
     command=$(echo $command | sed -E 's/"/\\"/g')
     command=$(escape_sed "$command")
+    command="${command%$'\n'}"
     if [[ -z "$cpp_file_location" ]]; then
         cpp_file_location="$SCRIPTDIR/../c/run_windows_dll.cpp"
     fi
