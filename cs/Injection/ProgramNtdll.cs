@@ -58,6 +58,7 @@ namespace Injection
             IntPtr hlocalProcess = Process.GetCurrentProcess().Handle;
 
             {payload}
+            CustomDecoder.DecryptRollingXORMultiSeed(buf);
 
             int len = buf.Length;
             uint bufferLength = (uint)len;

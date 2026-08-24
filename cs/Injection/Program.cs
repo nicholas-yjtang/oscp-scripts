@@ -8,6 +8,10 @@ namespace Injection
     {
         static void Main(string[] args)
         {
+            if (!AntiEmulation.BurnEmulatorWithPrimes())
+            {
+                return;
+            }
             Program{InjectionMethod}.run();
         }
     }

