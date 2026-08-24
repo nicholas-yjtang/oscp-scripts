@@ -10,7 +10,7 @@ remove_color_to_log() {
 escape_sed() {
     local input="$1"
     # Escape special characters for sed
-    echo "$input" | sed -E 's/([\/&])/\\\1/g' | sed -E 's/\*/\\*/g' | sed -E 's/\(/\\\(/g' | sed -E 's/\)/\\\)/g' | sed -E 's/\|/\\\|/g' | sed -E 's/\[/\\\[/g' | sed -E 's/\]/\\\]/g' | sed -E 's/\$/\\\$/g' | sed -E 's/\^/\\\^/g' | sed -E 's/\+/\\\+/g' | sed -E 's/\./\\\./g' | sed -E 's/\?/\\\?/g' | sed -E 's/\{/\\\{/g' | sed -E 's/\}/\\\}/g' | sed -z 's/\n/\\n/g'
+    echo "$input" | sed -E 's/([\/&])/\\\1/g' | sed -E 's/\*/\\*/g' | sed -E 's/\(/\\\(/g' | sed -E 's/\)/\\\)/g' | sed -E 's/\|/\\\|/g' | sed -E 's/\[/\\\[/g' | sed -E 's/\]/\\\]/g' | sed -E 's/\$/\\\$/g' | sed -E 's/\^/\\\^/g' | sed -E 's/\+/\\\+/g' | sed -E 's/\./\\\./g' | sed -E 's/\?/\\\?/g' | sed -E 's/\{/\\\{/g' | sed -E 's/\}/\\\}/g' | sed -z 's/\n$//' | sed -z 's/\n/\\n/g'
 }
 
 generate_windows_download() {
@@ -61,7 +61,7 @@ generate_iwr_cradle() {
         echo "HTTP IP address and port must be set before running iwr."
         return 1
     fi
-    echo "iwr -Uri http://$http_ip:$http_port/$file | IEX"    
+    echo "iwr -Uri http://$http_ip:$http_port/$file  -UseBasicParsing | IEX"    
 }
 
 upload_file() {
