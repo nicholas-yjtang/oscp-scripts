@@ -342,6 +342,7 @@ perform_rbcd_windows() {
 
 # WinRM runs on 5985 by default
 run_evil_winrm() {
+
     if [[ -z "$target_ip" ]]; then
         echo "Target IP is not set. Please set it before running"
         return 1        
@@ -364,16 +365,18 @@ run_evil_winrm() {
     else
         password_option="-p '$password'"        
     fi
-    local test_username=$(echo "$username" | sed -E 's/([$])/\\\1/g')
-    if pgrep -f "evil-winrm -i $target_ip -u $test_username"; then
-        echo "Evil-WinRM is already running for $target_ip, $username"
-        return 0
-    fi
     if [[ ! -z "$use_proxychain" ]] && [[ "$use_proxychain" == "true" ]]; then
         proxychain_command="proxychains -q "
         echo "Running evil-winrm with proxychains"
     else
         proxychain_command=""
+
+    fi
+    echo "Checking if Evil-WinRM is already running for target $target_ip with username $username"
+    local test_username=$(echo "$username_option" | sed -E 's/\$//g')
+    if pgrep -f "evil-winrm -i $target_ip $test_username"; then
+        echo "Evil-WinRM is already running for target $target_ip"
+        return 0
     fi
     echo ${proxychain_command}evil-winrm -i "$target_ip" "$username_option" "$password_option"
     eval ${proxychain_command}evil-winrm -i "$target_ip" "$username_option" "$password_option" | tee >(remove_color_to_log >> $log_dir/evil_winrm_${target_ip}.log)
