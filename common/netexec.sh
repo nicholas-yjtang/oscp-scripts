@@ -24,8 +24,9 @@ run_netexec() {
             password=""
         fi
     fi
-    if [[ ! -z "$domain" ]]; then
-        netexec_additional_options+=" -d $domain"
+    local netexec_additional_options_internal=""
+    if [[ ! -z "$domain" ]]; then    
+        netexec_additional_options_internal+=" -d $domain"
         echo "Using domain $domain"
     fi
     if [[ ! -f "$password" ]]; then
@@ -34,7 +35,7 @@ run_netexec() {
         netexec_password_options="-p $password"
     fi
     echo "Using $netexec_password_options"
-    if [[ ! -z "$ntlm_hash" ]]; then
+    if [[ ! -z "$ntlm_hash" ]] && [[ -z "$password" ]]; then
         netexec_password_options="-H $ntlm_hash"
         echo "Using NTLM hash for authentication."
     fi
@@ -44,23 +45,25 @@ run_netexec() {
         echo "Running netexec with proxychains"
     fi
     local log_file=""
-    if [[ -z $log_file ]]; then
+    if [[ -z $netexec_ignore_logs ]] || [[ $netexec_ignore_logs != "true" ]]; then
         log_file="netexec_${target_ip}_${netexec_user_options}_${netexec_password_options}_${netexec_additional_options}.log"
         echo "$log_file"
         log_file=$(echo "$log_file" | sed 's/[^a-zA-Z0-9._-]/_/g')
         log_file="$log_dir/$log_file"
+    else
+        log_file="$log_dir/trail.log"
     fi
-    if [[ -f "$log_file" ]]; then
+    if [[ $netexec_ignore_logs != "true" ]] && [[ -f "$log_file" ]]; then
         echo "Log file $log_file already exists, skipping netexec."
         return 0
     fi
     if [[ ! -z $run_cmd ]] && [[ "$run_cmd" == "true" ]]; then
-        netexec_additional_options+=" -X \"$cmd\""
+        netexec_additional_options_internal+=" -X \"$cmd\""
     fi
     if [[ $password == "/usr/share/wordlists/rockyou.txt" ]]; then
-        netexec_additional_options+=" --ignore-pw-decoding"
+        netexec_additional_options_internal+=" --ignore-pw-decoding"
     fi
-    eval_string="${proxychain_command}netexec $netexec_protocol $target_ip $netexec_user_options $netexec_password_options $netexec_additional_options"
+    eval_string="${proxychain_command}netexec $netexec_protocol $target_ip $netexec_user_options $netexec_password_options $netexec_additional_options_internal $netexec_additional_options"
     echo "$eval_string"
     eval "$eval_string" | tee >(remove_color_to_log >> "$log_file")
     #eval ${proxychain_command}netexec $netexec_protocol $target_ip $netexec_user_options $netexec_password_options $netexec_additional_options
@@ -97,4 +100,17 @@ run_simple_brute() {
 run_netexec_nobrute() {
     netexec_additional_options+=" --no-bruteforce --continue-on-success"
     run_netexec
+}
+
+run_netexec_winrm() {
+    netexec_protocol="winrm"
+    local winrm_cmd=$1 
+    local original_cmd="$cmd"
+    cmd="$winrm_cmd"
+    run_cmd="true"
+    netexec_ignore_logs=true
+    run_netexec
+    run_cmd="false"
+    netexec_ignore_logs=false
+    cmd="$original_cmd"
 }
