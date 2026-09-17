@@ -3,4 +3,14 @@
         <OutputType>Exe</OutputType>
         <TargetFramework>net48</TargetFramework>
     </PropertyGroup>
+    <ItemGroup>
+        <Reference Include="Microsoft.CSharp" />
+    </ItemGroup>    
+    <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+        <Reference Include="System.Net.Http" />
+    </ItemGroup>    
+  <ItemGroup>
+    <PackageReference Include="DInvoke" Version="1.0.4" />
+    <PackageReference Include="Costura.Fody" Version="5.7.0" /> <!-- Adds automatic embedding -->    
+  </ItemGroup>    
 </Project>

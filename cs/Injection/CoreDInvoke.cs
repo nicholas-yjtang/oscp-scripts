@@ -1,19 +1,15 @@
 using System;
 using System.Reflection;
 using System.Runtime.InteropServices;
+using System.Diagnostics;
 
 namespace Injection {
     public static class CoreDInvoke
     {
-        /// <summary>
-        /// Manually locates a function pointer inside a loaded DLL module.
-        /// This keeps the function out of your binary's Import Address Table (IAT).
-        /// </summary>
+
         public static IntPtr GetNativeFunctionPointer(string moduleName, string functionName)
         {
-            // 1. Get a handle to the loaded module (e.g., kernel32.dll)
-            // In full D/Invoke, this is done by parsing the Process Environment Block (PEB) 
-            // to avoid calling the easily-monitored GetModuleHandle API.
+
             IntPtr hModule = IntPtr.Zero;
             foreach (ProcessModule mod in Process.GetCurrentProcess().Modules)
             {
@@ -24,14 +20,11 @@ namespace Injection {
                 }
             }
 
-            // Fallback: If not found in our process yet, load it
             if (hModule == IntPtr.Zero)
             {
-                // Using a low-level P/Invoke fallback for explanation simplicity
                 hModule = LoadLibrary(moduleName);
             }
 
-            // 2. Fetch the raw memory address of the function from the Export Address Table (EAT)
             return GetProcAddress(hModule, functionName);
         }
 

