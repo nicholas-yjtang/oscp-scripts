@@ -307,6 +307,25 @@ run_redis_cli() {
     fi
 }
 
+run_derby_cli() {
+    local derby_database="$1"
+    if [[ -z $derby_database ]]; then
+        echo "Derby database is not specified"
+        return 1
+    fi
+    if [[ -z $derby_properties_file ]]; then
+        derby_properties_file="ij.properties"
+    fi
+cat > "$derby_properties_file" <<EOF
+ij.connection.derby=jdbc:derby:$derby_database
+EOF
+    if ! pgrep -f "ij -p $derby_properties_file"; then
+        ij -p "$derby_properties_file"
+    else
+        echo "Derby-cli session already running"
+    fi
+}
+
 perform_redis_webshell_upload() {
     if [[ -z $webshell ]]; then        
         if [[ -z $webshell_type ]]; then
