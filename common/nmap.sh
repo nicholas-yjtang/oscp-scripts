@@ -56,6 +56,9 @@ nmap_tcp_proxychains() {
         return 1
     fi
     local additional_nmap_args=$2    
+    if [[ -z "$additional_nmap_args" ]]; then
+        additional_nmap_args="--top-ports 100"
+    fi
     local nmap_tcp_log="nmap_tcp_proxy_$target_ip.log"
     if [[ ! -z "$additional_nmap_args" ]]; then
         nmap_tcp_log="${nmap_tcp_log%.log}_$additional_nmap_args.log"
