@@ -306,3 +306,29 @@ run_impacket_ticketer() {
     eval $ticketer_command
 
 }
+
+run_impacket_getadusers() {
+    if [[ -z "$username" ]] || [[ -z "$target_ip" ]]; then
+        echo "Username and target IP address must be set before running Impacket GetADUsers command."
+        return 1
+    fi
+    local clear=false
+    if [[ -z $impacket_additional_options ]]; then
+        clear=true
+        impacket_additional_options="-all"
+    fi    
+    output_hashes="false"
+    run_impacket "impacket-GetADUsers" "$1"
+    if [[ "$clear" == "true" ]]; then
+        impacket_additional_options=""
+    fi
+}
+
+run_impacket_getuserspns() {
+    if [[ -z "$username" ]] || [[ -z "$target_ip" ]]; then
+        echo "Username and target IP address must be set before running Impacket GetUserSPNs command."
+        return 1
+    fi
+    output_hashes="false"
+    run_impacket "impacket-GetUserSPNs" "$1"
+}
