@@ -24,8 +24,14 @@ john_generic() {
         john_rule_option="--rules=generalRules"
     fi
     john_cmd="john --wordlist=\"$john_wordlist\" $john_rule_option \"$hash_file\""
-    echo "$john_cmd"
-    eval "$john_cmd"
+    if [[ ! -f john.done ]]; then
+        echo "$john_cmd"
+        eval "$john_cmd"
+        echo "$john_cmd" > john.done
+    else
+        echo "John the Ripper has already been run. Skipping."
+    fi
+
 }
 
 john_ssh_password() {
@@ -74,3 +80,45 @@ john_show() {
     john --show "$hash_file"
 }
 
+john_ansible_vault() {
+    if [[ ! -z $1 ]]; then
+        ansible_vaultfile="$1"
+    fi
+    if [[ -z "$ansible_vaultfile" ]]; then
+        echo "Ansible vault file must be specified."
+        return 1
+    fi
+    if [[ -z "$hash_file" ]]; then
+        hash_file="hashes.$ansible_vaultfile"
+    fi
+    echo "Using ansible vault file: $ansible_vaultfile"
+    python3 /usr/share/john/ansible2john.py "$ansible_vaultfile" | awk -F ':' '{print $2}' > "$hash_file"    
+}
+
+get_ansible_pass() {
+    local target_file=$1
+    if [[ -z "$target_file" ]]; then
+        echo "Target file is not specified"
+        return 1
+    fi
+    if [[ ! -f "$target_file" ]]; then
+        echo "Target file does not exist"
+        return 1
+    fi
+    if [[ -z "$ansible_vaultfile" ]]; then
+        ansible_vaultfile="extracted.$target_file"
+    fi
+    awk '
+        /ansible_become_pass:/ {
+            found=1
+            next
+        }
+        /:/ {
+            found=0
+            next
+        }
+        found {
+            print        
+        }    
+    ' "$target_file" | tr -d ' ' > "$ansible_vaultfile"
+}
