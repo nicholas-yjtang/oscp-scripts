@@ -35,6 +35,16 @@ download_winpeas () {
     download_winPEAS
 }
 
+download_winprivcheck() {
+    local url="https://raw.githubusercontent.com/codingo/OSCP-2/refs/heads/master/Windows/WinPrivCheck.bat"
+    if [ -f WinPrivCheck.bat ]; then
+        echo "WinPrivCheck.bat already exists."
+    else
+        wget "$url" -O WinPrivCheck.bat
+    fi
+    generate_windows_download "WinPrivCheck.bat"
+}
+
 get_powershell_search_commands() {
     echo 'Get-ChildItem -Path C:\ -Recurse -Force -ErrorAction SilentlyContinue -Include "*.txt","*.log","*.xml","*.ini" | Where-Object { $_.FullName -notmatch "microsoft|windows" } | ForEach-Object { "$($_.Directory.FullName)\$($_.Name)"}'
     echo 'Get-ChildItem -Path C:\Users -Recurse -Force -ErrorAction SilentlyContinue -Include "*.txt","*.log","*.xml","*.ini" | ForEach-Object { "$($_.Directory.FullName)\$($_.Name)"}'
@@ -67,9 +77,21 @@ get_powershell_scheduled_tasks_command() {
     echo '    $taskPath = $_.TaskPath'
     echo '    $taskActions = $_.Actions'
     echo '    $logonUser = $_.Principal.UserId'
+    echo '    $triggers = $_.Triggers'
     echo '    Write-Host "Task Name: $taskName"'
     echo '    Write-Host "Task Path: $taskPath"'
     echo '    Write-Host "Logon User: $logonUser"'
+    echo '    Foreach ($trigger in $triggers) {'
+    echo '        Write-Host " Details of Trigger: $trigger"'
+    echo '        if ($trigger.Repetition.Interval) { '
+    echo '          $Repeats = $trigger.Repetition.Interval'
+    echo '          Write-Host "  Trigger repeats: $Repeats"'
+    echo '        }'
+    echo '        if ($trigger.StartBoundary) {'
+    echo '          $StartTime = $trigger.StartBoundary'
+    echo '          Write-Host "  Trigger starts at: $StartTime"'
+    echo '        }'
+    echo '    }'
     echo '    if ($taskActions) {'
     echo '        foreach ($action in $taskActions) {'
     echo '            Write-Host "  Action Type: $($action.ActionType)"'
@@ -108,3 +130,13 @@ get_log_powershell_script() {
     upload_file "$session_file" "$session_file_folder$session_file"
 
 }
+
+download_laps_toolkit() {
+    local url="https://raw.githubusercontent.com/leoloobeek/LAPSToolkit/refs/heads/master/LAPSToolkit.ps1"
+    if [ ! -f "LAPSToolkit.ps1" ]; then
+        wget "$url" -O "LAPSToolkit.ps1"
+    fi
+    generate_windows_download "LAPSToolkit.ps1"
+    echo ". .\\LAPSToolkit.ps1"
+}
+
