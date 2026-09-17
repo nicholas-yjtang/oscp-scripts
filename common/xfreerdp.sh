@@ -3,8 +3,7 @@
 
 run_xfreerdp() {
     if [ -z  "$username" ]; then
-        echo "username must be set before running xfreerdp."
-        return 1
+        echo "Warning, no username is set for xfreerdp."        
     fi
     if [[ -z "$rdp_port" ]] && [[ -z $rdp_file ]]; then
         rdp_port=3389  # Default RDP port
@@ -48,9 +47,8 @@ run_xfreerdp() {
     if [[ ! -z "$domain" ]]; then
         xfreerdp_options="$xfreerdp_options /d:$domain"
     fi
-    if [[ ! -z "$username" ]]; then
-        xfreerdp_options="$xfreerdp_options /u:$username"
-    fi
+    xfreerdp_options="$xfreerdp_options /u:$username"
+    
     if [[ ! -z $use_proxychain ]] && [[ $use_proxychain == "true" ]]; then
         xfreerdp_options="$xfreerdp_options /proxy:socks5://$proxy_target:$proxy_port"
     else
@@ -87,10 +85,16 @@ run_xfreerdp() {
         if [[ ! -z "$ntlm_hash" ]]; then
             echo "Using NTLM authentication"
             xfreerdp_options="$xfreerdp_options /pth:$ntlm_hash /restricted-admin"
-        else
+        elif [[ ! -z "$password" ]]; then
             echo "Using password authentication"
             xfreerdp_options="$xfreerdp_options /p:$password"
+        else
+            echo "No authentication method provided for xfreerdp."
+            xfreerdp_options="$xfreerdp_options /p:"
         fi
+    fi
+    if [[ ! -z $xfreerdp_retry ]] && [[ $xfreerdp_retry == "true" ]]; then
+        xfreerdp_options="$xfreerdp_options +auto-reconnect /auto-reconnect-max-retries:99 /heartbeat"
     fi
     echo "Starting xfreerdp to connect to $rdp_ip on port $rdp_port with username $username"
     xfreerdp_options="$xfreerdp_options /cert:ignore /smart-sizing +home-drive +clipboard"
