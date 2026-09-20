@@ -19,6 +19,10 @@ compile_bypass() {
     if [[ ! -f $target_src_dir/$target_src_dir.csproj ]]; then
         mv $target_src_dir/Bypass.csproj $target_src_dir/$target_src_dir.csproj
     fi
+    if [[ -z $bypass_target_output_format ]]; then
+        bypass_target_output_format="Exe"
+    fi
+    sed -i -E 's/Exe/'"$bypass_target_output_format"'/g' $target_src_dir/$target_src_dir.csproj
     if [[ ! -f $target_src_dir/Program.cs ]]; then
         echo "Source file does not exist: $target_src_dir/Program.cs"
         return 1
