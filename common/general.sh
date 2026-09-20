@@ -13,6 +13,19 @@ escape_sed() {
     echo "$input" | sed -E 's/([\/&])/\\\1/g' | sed -E 's/\*/\\*/g' | sed -E 's/\(/\\\(/g' | sed -E 's/\)/\\\)/g' | sed -E 's/\|/\\\|/g' | sed -E 's/\[/\\\[/g' | sed -E 's/\]/\\\]/g' | sed -E 's/\$/\\\$/g' | sed -E 's/\^/\\\^/g' | sed -E 's/\+/\\\+/g' | sed -E 's/\./\\\./g' | sed -E 's/\?/\\\?/g' | sed -E 's/\{/\\\{/g' | sed -E 's/\}/\\\}/g' | sed -z 's/\n$//' | sed -z 's/\n/\\n/g'
 }
 
+escape_double_quotes() {
+    local input="$1"
+    # Escape double quotes for use in strings
+    echo "$input" | sed -E 's/([^\\])"/\1\\"/g'
+}
+
+escape_sql_quotes() {
+    local input="$1"
+    # Escape single quotes for use in SQL strings
+    # If already escaped, do not escape again
+    echo "$input" | sed -E "s/'/''/g"
+}
+
 generate_windows_download() {
     if [[ ! -z "$windows_download_type" ]]; then
         if [[ "$windows_download_type" == "powershell" ]]; then

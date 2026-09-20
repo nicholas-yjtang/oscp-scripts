@@ -79,15 +79,16 @@ namespace SQL
                     parse_role(reader, query);
                     return;
                 }
-                
-                while (reader.Read())
-                {
-                    for (int i = 0; i < reader.FieldCount; i++)
+                do {
+                    while (reader.Read())
                     {
-                        Console.Write(reader[i] + "\t");
+                        for (int i = 0; i < reader.FieldCount; i++)
+                        {
+                            Console.Write(reader[i] + "\t");
+                        }
+                        Console.WriteLine();
                     }
-                    Console.WriteLine();
-                }
+                } while (reader.NextResult());
                 reader.Close();
             }
             catch (Exception e)
