@@ -26,6 +26,26 @@ escape_sql_quotes() {
     echo "$input" | sed -E "s/'/''/g"
 }
 
+remove_trailing_backslash() {
+    local input="$1"
+    echo "${input%\\}"
+}
+
+prepare_windows_temp_dir() {
+    local temp_dir_local
+    if [[ -z $temp_dir ]]; then
+        temp_dir_local="C:\\Windows\\Tasks"
+    else
+        temp_dir_local="$temp_dir"
+    fi
+    temp_dir_local=$(remove_trailing_backslash "$temp_dir_local")
+    echo "$temp_dir_local"
+}
+
+get_windows_temp_dir() {
+    prepare_windows_temp_dir
+}
+
 generate_windows_download() {
     if [[ ! -z "$windows_download_type" ]]; then
         if [[ "$windows_download_type" == "powershell" ]]; then
