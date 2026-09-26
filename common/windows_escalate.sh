@@ -322,6 +322,16 @@ netuser_add_admin() {
     netuser_add_admin_user_to_administrators
 }
 
+netlocalgroup_add_user_to_remote_desktop_users() {
+    local username="$1"
+    if [ -z "$username" ]; then
+        echo "Username is required for adding to Remote Desktop Users group."
+        exit 1
+    fi
+    local cmd="net localgroup \"Remote Desktop Users\" \"$username\" /add"
+    echo "$cmd"
+}
+
 netuser_change_user_password() {
     local username="$1"
     local password="$2"
@@ -334,6 +344,12 @@ netuser_change_user_password() {
     fi
     local cmd="net user $username $password"
     echo "$cmd"
+}
+
+get_enable_rdp_powershell() {
+    echo 'Set-ItemProperty -Path "HKLM:\System\CurrentControlSet\Control\Terminal Server" -Name "fDenyTSConnections" -Value 0'
+    echo 'Set-Service -Name "TermService" -StartupType Automatic'
+    echo 'Start-Service -Name "TermService"'
 }
 
 download_runas() {
