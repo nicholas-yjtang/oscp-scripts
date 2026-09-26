@@ -288,3 +288,14 @@ generate_random_string() {
     local length=${1:-16}
     tr -dc 'a-zA-Z0-9' < /dev/urandom | head -c "$length"
 }
+
+download_git_masterzip() {
+    local url=$1
+    local dir_name=$2
+    if [[ ! -d "$dir_name" ]]; then
+        wget -q -O master.zip $url
+        unzip -q master.zip
+        mv "$dir_name-master" "$dir_name"
+        rm master.zip
+    fi    
+}
