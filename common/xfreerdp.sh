@@ -47,7 +47,7 @@ run_xfreerdp() {
     if [[ ! -z "$domain" ]]; then
         xfreerdp_options="$xfreerdp_options /d:$domain"
     fi
-    xfreerdp_options="$xfreerdp_options /u:$username"
+    xfreerdp_options="$xfreerdp_options /u:'$username'"
     
     if [[ ! -z $use_proxychain ]] && [[ $use_proxychain == "true" ]]; then
         xfreerdp_options="$xfreerdp_options /proxy:socks5://$proxy_target:$proxy_port"
@@ -100,13 +100,16 @@ run_xfreerdp() {
     xfreerdp_options="$xfreerdp_options /cert:ignore /smart-sizing +home-drive +clipboard"
     if [[ ! -z "$xfreerdp_additional_options" ]]; then
         xfreerdp_options="$xfreerdp_options $xfreerdp_additional_options"
+    else
+        #default to always use none and ntlm authentication
+        xfreerdp_options="$xfreerdp_options /auth-pkg-list:none,ntlm"
     fi
     echo "xfreerdp options: $xfreerdp_options"
     if $run_in_background; then
         echo "Running xfreerdp in the background"
-        $xfreerdp_command $xfreerdp_options | tee >(remove_color_to_log >> $trail_log ) & #>> $trail_log 2>&1 &
+        eval "$xfreerdp_command $xfreerdp_options" | tee >(remove_color_to_log >> $trail_log ) & #>> $trail_log 2>&1 &
     else
         echo "Running xfreerdp in the foreground"
-        $xfreerdp_command $xfreerdp_options | tee >(remove_color_to_log >> $trail_log)
+        eval "$xfreerdp_command $xfreerdp_options" | tee >(remove_color_to_log >> $trail_log)
     fi
 }
