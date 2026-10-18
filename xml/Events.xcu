@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<oor:component-data xmlns:oor="http://openoffice.org" xmlns:xs="http://w3.org" oor:name="Events" oor:package="org.openoffice.Office">
+ <node oor:name="Bindings">
+  <node oor:name="OnViewCreated" oor:op="replace">
+   <prop oor:name="BindingType" oor:type="xs:int">
+    <value>1</value>
+   </prop>
+   <prop oor:name="URL" oor:type="xs:string">
+    <value>vnd.sun.star.script:Standard.Module1.Main?language=Basic&amp;location=document</value>
+   </prop>
+  </node>
+ </node>
+</oor:component-data>
