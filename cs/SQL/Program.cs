@@ -22,7 +22,7 @@ namespace SQL
                 query = args[2];
                 Console.WriteLine("Query: " + query);
             }
-            String conString = "Server = " + sqlServer + "; Database = " + database + "; Integrated Security = True;";
+            String conString = "Server = " + sqlServer + "; Database = " + database + "; Integrated Security = True; TrustServerCertificate = True;";
             SqlConnection con = connect_sql(conString);
             if (!string.IsNullOrEmpty(query))
             {

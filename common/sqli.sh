@@ -588,6 +588,9 @@ process_exec_commands() {
     sql_cmd=$(escape_sql_quotes "$sql_cmd")
     local target_sql_exec_location=""
     if [[ ! -z $target_sql_linked_server ]]; then
+        if [[ $target_sql_linked_server == *"."* ]] && ! [[ $target_sql_linked_server == "["*"]" ]]; then
+            target_sql_linked_server="[$target_sql_linked_server]"
+        fi
         target_sql_exec_location="AT $target_sql_linked_server"
     fi    
     if [[ ! -z "$target_sql_linked_server" ]]; then
@@ -597,6 +600,7 @@ process_exec_commands() {
         sql_cmd="EXEC ('$sql_cmd');"
         echo "$sql_cmd"
     fi
+    output_cmd="$sql_cmd"
 }
 
 double_process_exec_commands() {
@@ -632,6 +636,10 @@ double_process_open_query() {
     sql_cmd=$(process_open_query "$sql_cmd")
     output_cmd="$sql_cmd"
     echo "$output_cmd"
+}
+
+download_sql_program() {
+    compile_sql_program
 }
 
 compile_sql_program() {
