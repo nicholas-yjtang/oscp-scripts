@@ -192,7 +192,7 @@ decode_powershell() {
     echo "$decoded_string"    
 }
 
-encode_msfvenom_xor_csharp() {
+encode_msfvenom_general() {
     if [[ ! -f "$payload_output" ]]; then
         echo "No payload output found"
         return 1
@@ -201,9 +201,23 @@ encode_msfvenom_xor_csharp() {
     cp $SCRIPTDIR/../cs/Encoder.cs .
     ivSeed=$(head -c 16 /dev/urandom | xxd -p)
     echo "Using IV seed: $ivSeed"
-    local payload_output_basename=$(basename "$payload_output")
-    local payload_output_dir=$(dirname "$payload_output")
-    encoded_payload_output="$payload_output_dir/encoded_$payload_output_basename"
+    payload_output_basename=$(basename "$payload_output")
+    payload_output_dir=$(dirname "$payload_output")
+    encoded_payload_output="$payload_output_dir/encoded_$payload_output_basename"    
+}
+
+encode_msfvenom_xor_csharp() {
+    local payload_output_basename=""
+    local payload_output_dir=""
+    encode_msfvenom_general    
+    dotnet run Encoder.cs "$payload_output" "$ivSeed" "$encoded_payload_output" "$encoding_type"
+}
+
+encode_msfvenom_xor_ps1() {
+    local payload_output_basename=""
+    local payload_output_dir=""
+    local encoding_type=ps1
+    encode_msfvenom_general
     dotnet run Encoder.cs "$payload_output" "$ivSeed" "$encoded_payload_output" "$encoding_type"
 }
 
