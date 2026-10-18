@@ -27,6 +27,10 @@ build_dotnet() {
     if [[ ! -z $dotnet_target_framework ]]; then
         dotnet_additional_options_local+=" /p:TargetFramework=$dotnet_target_framework"
     fi
+    local dotnet_prebuild_command_local=""
+    if [[ ! -z $dotnet_prebuild_command ]]; then
+        dotnet_prebuild_command_local="$dotnet_prebuild_command && "
+    fi
     #for legacy dotnet
     local dotnet_target_framework_version_local=""
     if [[ ! -z $dotnet_target_framework_version ]]; then
@@ -84,7 +88,7 @@ build_dotnet() {
         dotnet_project_file=$dotnet_project_name.csproj
         if [[ -f "$dotnet_project_dir/$dotnet_project_file" ]]; then            
             echo "Found project file $dotnet_project_file in the project directory"
-            build_command+="dotnet build $dotnet_project_file -c Release -o $target_build_dir /p:Platform=\"$dotnet_target_platform\" /p:OutputPath=..\\$target_build_dir $dotnet_additional_options_local"
+            build_command+="$dotnet_prebuild_command_local dotnet build $dotnet_project_file -c Release -o $target_build_dir /p:Platform=\"$dotnet_target_platform\" /p:OutputPath=..\\$target_build_dir $dotnet_additional_options_local"
             csproj=$(cat $dotnet_project_dir/$dotnet_project_file)
             if [[ $csproj == *"<OutputType>Exe"* ]]; then
                 output_file="$dotnet_project_name.exe"
@@ -95,7 +99,7 @@ build_dotnet() {
             dotnet_project_file=$dotnet_project_name.sln
             if [[ -f "$dotnet_project_dir/$dotnet_project_file" ]]; then
                 echo "Found solution file $dotnet_project_file in the project directory"
-                build_command+="dotnet build $dotnet_project_file -c Release /p:Platform=\"$dotnet_target_platform\" /p:OutputPath=..\\$target_build_dir $dotnet_additional_options_local"
+                build_command+="$dotnet_prebuild_command_local dotnet build $dotnet_project_file -c Release /p:Platform=\"$dotnet_target_platform\" /p:OutputPath=..\\$target_build_dir $dotnet_additional_options_local"
                 csproj_file="$dotnet_project_dir/$(cat $dotnet_project_dir/$dotnet_project_file | grep -oP "\"\K[^\"]+\.csproj" | sed 's/\\/\//g')"
                 echo "Found csproj file: $csproj_file"
                 if [[ -f $csproj_file ]]; then
