@@ -290,12 +290,24 @@ generate_random_string() {
 }
 
 download_git_masterzip() {
+    download_git_genericzip "$1" "$2" "master.zip"
+}
+
+download_git_mainzip() {
+    download_git_genericzip "$1" "$2" "main.zip"
+}
+
+download_git_genericzip() {
     local url=$1
     local dir_name=$2
+    local zip_name=$3
+    if [[ -z $zip_name ]]; then
+        zip_name="$(basename "$url")"
+    fi
     if [[ ! -d "$dir_name" ]]; then
-        wget -q -O master.zip $url
-        unzip -q master.zip
-        mv "$dir_name-master" "$dir_name"
-        rm master.zip
+        wget -q -O "$zip_name" $url
+        unzip -q "$zip_name"
+        mv "$dir_name-$(basename "$zip_name" .zip)" "$dir_name"
+        rm "$zip_name"
     fi    
 }
