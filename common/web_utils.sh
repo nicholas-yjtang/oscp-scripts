@@ -114,6 +114,7 @@ get_form_hidden_inputs() {
     echo "$hidden_inputs"
 }
 get_iis_hidden_inputs() {
+    local urlencode_values=false
     get_form_hidden_inputs "$1" "$2"
 }
 
