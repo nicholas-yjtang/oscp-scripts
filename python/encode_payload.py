@@ -11,11 +11,9 @@ def index_rolling_encode(shellcode, initial_key):
     current_key = initial_key
     
     for i, byte in enumerate(shellcode):
-        # 1. Blend the rolling key with the current loop index
-        positional_key = (current_key + i) % 256
-        
-        # 2. XOR the raw byte
-        encrypted_byte = byte ^ positional_key
+        # XOR the byte with the current key AND the positional index
+        # Masking with & 0xFF ensures it stays within a single 8-bit byte boundary
+        encrypted_byte = byte ^ current_key ^ (i & 0xFF) & 0xFF
         encoded.append(encrypted_byte)
         
         # 3. Use the ciphertext byte as the next base rolling key
