@@ -243,7 +243,25 @@ get_netsh_command() {
 
 }
 
-create_ssh_keys() {
+create_ssh_rsakeys() {
+    if [[ -z $identity ]]; then
+        identity=id_rsa
+    fi
+    if [[ -f "$identity" ]]; then
+        echo "RSA SSH key $identity already exists, skipping generation."
+    else
+        ssh-keygen -t rsa -b 4096 -f "$identity" -N ""
+        cat "$identity.pub" > authorized_keys
+        chmod 600 authorized_keys
+    fi
+    if [[ -z $target_username ]]; then
+        target_username=linuxvictim
+    fi    
+    generate_linux_download "authorized_keys" "/home/$target_username/.ssh/authorized_keys"
+    echo "echo \"$(cat authorized_keys)\" >> /home/$target_username/.ssh/authorized_keys"
+}
+
+create_ssh_keys() {    
     if [[ -z $identity ]]; then
         identity=id_ed25519
     fi
