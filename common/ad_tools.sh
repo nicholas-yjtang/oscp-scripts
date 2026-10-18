@@ -7,6 +7,7 @@ source "$SCRIPTDIR/hashcat.sh"
 source "$SCRIPTDIR/kerbrute.sh"
 source "$SCRIPTDIR/ldap.sh"
 source "$SCRIPTDIR/evil_winrm.sh"
+source "$SCRIPTDIR/ad_escalation.sh"
 
 download_spray_passwords() {
     if [[ ! -f "Spray-Passwords.ps1" ]]; then
@@ -28,12 +29,54 @@ download_crackmapexec_windows() {
     generate_windows_download cme.exe
 }
 
+build_rubeus() {
+    download_git_masterzip "https://github.com/GhostPack/Rubeus/archive/refs/heads/master.zip" "Rubeus"
+    dotnet_target_framework_version="v4.8"
+    dotnet_target_platform="Any CPU"
+    build_dotnet "Rubeus"
+    unzip -o "$target_build_dir.zip"
+}
+
 download_rubeus() {
+    if [[ -z "$compile_rubeus" ]]; then
+        compile_rubeus="true"
+    fi
     if [[ ! -f "Rubeus.exe" ]]; then
-        #cp /usr/share/windows-resources/rubeus/Rubeus.exe .
-        cp $SCRIPTDIR/../../tools/Rubeus/Rubeus/bin/Release/Rubeus.exe .
+        if [[ $compile_rubeus == "true" ]]; then
+            build_rubeus
+            cp "$target_build_dir/Rubeus.exe" .
+        else
+            cp /usr/share/windows-resources/rubeus/Rubeus.exe .
+        fi
     fi
     generate_windows_download Rubeus.exe
+}
+
+download_spoolsample() {
+    if [[ ! -f "SpoolSample.exe" ]]; then
+        build_spoolsample
+        if [[ -f "$target_build_dir/SpoolSample.exe" ]]; then
+            cp "$target_build_dir/SpoolSample.exe" .
+        else
+            echo "Failed to build SpoolSample.exe"
+            return 1
+        fi
+    fi
+    generate_windows_download SpoolSample.exe
+}
+
+build_spoolsample() {
+    local url="https://github.com/leechristensen/SpoolSample/archive/refs/heads/master.zip"
+    download_git_masterzip "$url" "SpoolSample"
+    if [[ -d "SpoolSample/SpoolSample" ]]; then
+        mv "SpoolSample" "SpoolSample-original"
+        cp -rf "SpoolSample-original/SpoolSample" "SpoolSample"
+        rm -rf "SpoolSample-original"
+    fi
+    dotnet_additional_options="/p:AllowUnsafeBlocks=true "
+    dotnet_target_framework_version="v4.8"
+    build_dotnet "SpoolSample"
+    unzip -o "$target_build_dir.zip"
 }
 
 
