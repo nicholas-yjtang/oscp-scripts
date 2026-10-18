@@ -21,6 +21,7 @@ if (inputPath.EndsWith(".bin"))
 else if (inputPath.EndsWith(".cs") || inputPath.EndsWith(".txt") || inputPath.EndsWith(".c")) {
     Console.WriteLine($"Reading C# source file from {inputPath}");
     var rawText = await File.ReadAllTextAsync(inputPath);
+    Console.WriteLine("Parsing hex string from msfvenom text...");
     buf = ParseHexString(rawText);
 }
 else
@@ -44,6 +45,10 @@ try
         string encryptedString = Convert.ToBase64String(encrypted);
         List<string> chunks = ChunkString(encryptedString, chunkSize);
         content = FormatChunksToCode(chunks, seed);
+    }
+    else if (encodingType.ToLower() == "ps1")
+    {
+        content = FormatBytesToPsCode(encrypted, seed);
     }
     else
     {
@@ -186,7 +191,8 @@ static byte [] ParseHexString(string input)
 
 static byte[] ParseMsfvenomText(string input)
 {
-    var matches = Regex.Matches(input, @"(?:0x)([0-9a-fA-F]{2})");
+    Console.WriteLine("Parsing msfvenom text...");
+    var matches = Regex.Matches(input, @"(?:0x)([0-9a-fA-F]{1,2})");
     if (matches.Count is 0)
         throw new FormatException("No valid hex character sequences detected inside the file structure.");
 
@@ -272,6 +278,31 @@ static string FormatBytesToCode(byte[] encryptedBytes, byte[] seed)
     sb.AppendLine("payload.shellcode = myShellcode;");
     sb.AppendLine("payload.ivSeed = myIvSeed;");
     
+    return sb.ToString();
+}
+
+static string FormatBytesToPsCode(byte[] encryptedBytes, byte[] seed)
+{
+    var sb = new StringBuilder();
+        
+    var formattedSeed = string.Join(", ", seed.Select(b => $"0x{b:X2}"));    
+    sb.AppendLine("[Byte[]] $myIvSeed = " + formattedSeed + ";\n");
+    sb.Append("[Byte[]]  $buf = ");
+
+    for (int i = 0; i < encryptedBytes.Length; i++)
+    {
+        // Format each byte into standard "0xXX" lowercase hex notation
+        sb.Append($"0x{encryptedBytes[i]:x2}");
+
+        // Append a comma and space for all items except the final byte
+        if (i < encryptedBytes.Length - 1)
+        {
+            sb.Append(",");
+            
+        }
+    }
+    sb.AppendLine(";");
+    sb.AppendLine();
     return sb.ToString();
 }
 
