@@ -1,6 +1,10 @@
 <%@ Page Language="C#" %>
 <%@ Import namespace="System.Diagnostics"%>
 <%@ Import Namespace="System.IO" %>
+<%@ Import Namespace="System.Collections.ObjectModel" %>
+<%@ Assembly Name="System.Management.Automation, Version=3.0.0.0, Culture=neutral, PublicKeyToken=31bf3856ad364e35" %>
+<%@ Import Namespace="System.Management.Automation" %>
+<%@ Import Namespace="System.Management.Automation.Runspaces" %>
 
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 
@@ -18,19 +22,31 @@
         
         private string ExecuteCommand(string command)
         {
+            
             try
-            {
-                ProcessStartInfo processStartInfo = new ProcessStartInfo();
-                processStartInfo.FileName = "cmd.exe";
-                processStartInfo.Arguments = "/c " + command;
-                processStartInfo.RedirectStandardOutput = true;
-                processStartInfo.UseShellExecute = false;
-
-                Process process = Process.Start(processStartInfo);
-                using (StreamReader streamReader = process.StandardOutput)
+            {   
+                string output = "";
+                InitialSessionState iss = InitialSessionState.CreateDefault();
+                using (Runspace rs = RunspaceFactory.CreateRunspace(iss))
                 {
-                    string ret = streamReader.ReadToEnd();
-                    return ret;
+                    rs.Open();
+                    using (PowerShell ps = PowerShell.Create())
+                    {
+                        ps.Runspace = rs;            
+                        ps.AddScript(command);
+                        ps.AddCommand("Out-String");
+                        Collection<PSObject> results = ps.Invoke();
+                        foreach (var err in ps.Streams.Error)
+                        {
+                            output += err.ToString() + "\n";
+                        }
+                        foreach (var result in results)
+                        {
+                            output += result.ToString() + "\n";
+                        }            
+                    }
+                    rs.Close();   
+                    return output;
                 }
             }
             catch (Exception ex)
