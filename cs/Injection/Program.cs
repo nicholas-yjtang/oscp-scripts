@@ -92,11 +92,6 @@ namespace Injection
                 {
                     this.DownloadUrl = downloadUrlLocal;
                 }
-                string payloadNameLocal = result.GetValue(PayloadNameOption);
-                if (!string.IsNullOrEmpty(payloadNameLocal))
-                {
-                    this.PayloadName = payloadNameLocal;
-                }
                 string payloadTypeLocal = result.GetValue(PayloadTypeOption);
                 if (!string.IsNullOrEmpty(payloadTypeLocal))
                 {
@@ -107,6 +102,8 @@ namespace Injection
                 {
                     this.PayloadReflectionString = payloadReflectionStringLocal;
                 }
+                // after parsing, finally run the injection
+                run();
             });
             return rootCommand.Parse(args).Invoke();
 
@@ -114,19 +111,14 @@ namespace Injection
         static void Main(string[] args)
         {
             Program program = new Program();
-            if (args.Length > 0)
-            {
-                program.ParseArguments(args);
-            }
-            program.run();
-
+            program.ParseArguments(args);
         }
 
         string InjectionProcessName = "{InjectionProcessName}";
         string InjectionProcessId = "{InjectionProcessId}";
         string InjectionMethod = "{InjectionMethod}"; // Replace with your injection method
         string DownloadUrl = "{DownloadUrl}";
-        string PayloadName = "{PayloadName}";
+        string PayloadLoadPath = "{PayloadLoadPath}";
         string PayloadType = "{PayloadType}";
         string PayloadReflectionString = "{PayloadReflectionString}";    
 
@@ -144,9 +136,9 @@ namespace Injection
             {
                 injector.SetDownloadUrl(this.DownloadUrl);
             }
-            if (!string.IsNullOrEmpty(this.PayloadName) && !this.PayloadName.Contains("PayloadName"))
+            if (!string.IsNullOrEmpty(this.PayloadLoadPath) && !this.PayloadLoadPath.Contains("PayloadLoadPath"))
             {
-                injector.SetPayloadName(this.PayloadName);
+                injector.SetPayloadLoadPath(this.PayloadLoadPath);
             }
             if (!string.IsNullOrEmpty(this.PayloadType) && !this.PayloadType.Contains("PayloadType"))
             {

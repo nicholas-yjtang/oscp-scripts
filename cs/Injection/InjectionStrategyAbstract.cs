@@ -24,10 +24,10 @@ namespace Injection
         {
             this.downloadUrl = downloadUrl;
         }
-        public string payloadName = null;
-        public virtual void SetPayloadName(string payloadName)
+        public string payloadLoadPath = null;
+        public virtual void SetPayloadLoadPath(string payloadLoadPath)
         {
-            this.payloadName = payloadName;
+            this.payloadLoadPath = payloadLoadPath;
         }
         public string payloadType = null;
         public virtual void SetPayloadType(string payloadType)
