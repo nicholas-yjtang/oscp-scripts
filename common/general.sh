@@ -46,6 +46,15 @@ get_windows_temp_dir() {
     prepare_windows_temp_dir
 }
 
+set_windows_temp_dir() {
+    if [[ -z $temp_dir ]]; then
+        temp_dir="C:\\Windows\\Tasks"
+    fi
+    if [[ ! -z $temp_dir ]]; then
+        temp_dir="${temp_dir%\\}"
+    fi
+}
+
 generate_windows_download() {
     if [[ ! -z "$windows_download_type" ]]; then
         if [[ "$windows_download_type" == "powershell" ]]; then
