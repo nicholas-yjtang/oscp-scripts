@@ -193,7 +193,7 @@ run_dotnet() {
 }
 
 build_windows_msbuild() {
-    local msbuild_project_name=$1
+    msbuild_project_name=$1
      if [[ ! -d "$msbuild_project_name" ]]; then
         echo "Project directory $msbuild_project_name does not exist"
         return 1
@@ -227,7 +227,13 @@ build_windows_msbuild() {
     if [[ ! -d $msbuild_project_dir/$target_build_dir ]]; then
         mkdir -p $msbuild_project_dir/$target_build_dir
     fi
-
+    local msbuild_output_dir_path_local=""
+    if [[ ! -z $msbuild_output_dir_path ]]; then
+        msbuild_output_dir_path_local="$msbuild_output_dir_path"
+    else
+        echo "msbuild_output_dir_path is not set, using default: ..\\"
+        msbuild_output_dir_path_local="..\\"
+    fi
     local cl_option=""
     if [[ $msbuild_use_cl == "true" ]]; then
         if [[ $msbuild_runtime_library  == "MultiThreaded" ]]; then
@@ -241,10 +247,10 @@ build_windows_msbuild() {
     if [[ $msbuild_call_vcvars == "true" ]]; then
         call_vcvars="call \"C:\\Program Files\\Microsoft Visual Studio\\2022\\Community\\VC\\Auxiliary\\Build\\vcvarsall.bat\" x64 && set && "
     fi
-    if [[ -z $msbuild_use_nuget_restore ]] || [[ $msbuild_use_nuget_restore == "true" ]]; then
-        msbuild_additional_prebuild_commands_local="nuget.exe restore && $msbuild_additional_prebuild_commands_local"
-    fi
     local msbuild_additional_prebuild_commands_local=""
+    if [[ ! -z $msbuild_use_nuget_restore ]] && [[ $msbuild_use_nuget_restore == "true" ]]; then
+        msbuild_additional_prebuild_commands_local="nuget.exe restore && $msbuild_additional_prebuild_commands_local"
+    fi    
     if [[ ! -z $msbuild_additional_prebuild_commands ]]; then
         msbuild_additional_prebuild_commands_local="$msbuild_additional_prebuild_commands && "
     fi
@@ -259,7 +265,7 @@ build_windows_msbuild() {
     build_command+="tar -xf $project_zip_file && cd $msbuild_project_name && "
     zip_command="cd $msbuild_project_name && $zip_command"
     local build_zip_file="$msbuild_project_name/$target_zip_file"    
-    build_command+="$cl_option $msbuild_additional_prebuild_commands_local msbuild $msbuild_project_name.$msbuild_project_filetype /t:Rebuild /p:Configuration=$msbuild_configuration /p:Platform=\"$msbuild_platform\" /p:WindowsTargetPlatformVersion=$msbuild_target_platform_version /p:OutDir=..\\$target_build_dir\\ /p:PlatformToolset=$msbuild_platform_toolset /p:Optimization=Disabled $msbuild_additional_options_local"
+    build_command+="$cl_option $msbuild_additional_prebuild_commands_local msbuild $msbuild_project_name.$msbuild_project_filetype /t:Rebuild /p:Configuration=$msbuild_configuration /p:Platform=\"$msbuild_platform\" /p:WindowsTargetPlatformVersion=$msbuild_target_platform_version /p:OutDir=$msbuild_output_dir_path_local$target_build_dir\\ /p:PlatformToolset=$msbuild_platform_toolset /p:Optimization=Disabled $msbuild_additional_options_local"
     echo "Build command: $build_command"
     echo "Zip command: $zip_command"
     if [[ -f "$msbuild_project_name.done" ]]; then
