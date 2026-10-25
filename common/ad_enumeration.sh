@@ -42,16 +42,17 @@ download_ldap_search() {
     echo '. .\ldap_search.ps1;'
 }
 
-download_psloggedon() {
-
+download_pstools() {
     if [[ ! -f "/tmp/PsTools.zip" ]]; then
         wget "https://download.sysinternals.com/files/PSTools.zip" -O /tmp/PSTools.zip >> "$trail_log"
     fi
-    if [[ ! -f "/tmp/PsLoggedon.exe" ]]; then
-        pushd /tmp > /dev/null || exit
-        unzip -u PSTools.zip >> "$trail_log"
-        popd > /dev/null || exit
-    fi
+    pushd /tmp > /dev/null || exit
+    unzip -u PSTools.zip  >> "$trail_log"    
+    popd > /dev/null || exit    
+
+}
+download_psloggedon() {
+    download_pstools
     if [[ ! -f "PsLoggedon.exe" ]]; then
         cp /tmp/PsLoggedon.exe .        
     fi

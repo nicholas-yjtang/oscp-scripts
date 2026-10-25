@@ -40,7 +40,7 @@ run_impacket() {
         echo "No DC host or IP specified. Make sure this is your intention." 
     fi
     local target=""
-    if [[ -z "$KRB5CCNAME" ]]; then
+    if [[ -z "$KRB5CCNAME" ]] || [[ -z "$target_ip" ]]; then
         target="'$username'"
     fi
     if [[ ! -z "$password" ]] && [[ -z "$ntlm_hash" ]] && [[ -z "$KRB5CCNAME" ]]; then
