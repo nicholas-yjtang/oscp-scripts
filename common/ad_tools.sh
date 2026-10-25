@@ -31,8 +31,8 @@ download_crackmapexec_windows() {
 
 build_rubeus() {
     download_git_masterzip "https://github.com/GhostPack/Rubeus/archive/refs/heads/master.zip" "Rubeus"
-    dotnet_target_framework_version="v4.8"
-    dotnet_target_platform="Any CPU"
+    local dotnet_target_framework_version="v4.8"
+    local dotnet_target_platform="Any CPU"
     build_dotnet "Rubeus"
     unzip -o "$target_build_dir.zip"
 }
