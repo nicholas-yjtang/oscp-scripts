@@ -20,6 +20,9 @@ build_dotnet() {
     if [[ ! -d $dotnet_project_dir/$target_build_dir ]]; then
         mkdir -p $dotnet_project_dir/$target_build_dir
     fi
+    if [[ ! -z $target_architecture ]]; then
+        dotnet_target_platform="$target_architecture"
+    fi
     if [[ -z  $dotnet_target_platform ]]; then
         dotnet_target_platform="x64"
     fi
@@ -205,6 +208,9 @@ build_windows_msbuild() {
     fi  
     if [[ -z $msbuild_configuration ]]; then
         msbuild_configuration="Release"
+    fi
+    if [[ ! -z $target_architecture ]]; then
+        msbuild_platform="$target_architecture"
     fi
     if [[ -z $msbuild_platform ]]; then
         msbuild_platform="Any CPU"
