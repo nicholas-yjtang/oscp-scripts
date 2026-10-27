@@ -20,6 +20,16 @@ download_winPEAS () {
     generate_windows_download "winPEAS${winpeas_arch}.exe"
 }
 
+download_winpeas_ps1() {
+    local url="https://raw.githubusercontent.com/peass-ng/PEASS-ng/refs/heads/master/winPEAS/winPEASps1/winPEAS.ps1"
+    if [ -f winPEAS.ps1 ]; then
+        echo "winPEAS.ps1 already exists."
+    else
+        wget "$url" -O winPEAS.ps1
+    fi
+    generate_iwr_cradle "winPEAS.ps1"
+}
+
 download_winpeas_bat() {
 
     local url="https://raw.githubusercontent.com/peass-ng/PEASS-ng/refs/heads/master/winPEAS/winPEASbat/winPEAS.bat"
