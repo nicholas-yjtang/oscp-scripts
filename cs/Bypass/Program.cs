@@ -93,7 +93,13 @@ namespace Bypass
     {
         public override void Uninstall(System.Collections.IDictionary savedState)
         {
-            Program.run();
+            if (this.Context.Parameters.ContainsKey("interactive"))
+            {
+               Program.run_interactive();
+            }
+            else {
+                Program.run();
+            }
         }
     }
 }
