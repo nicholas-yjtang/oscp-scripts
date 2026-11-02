@@ -207,7 +207,7 @@ hashcat_show() {
     if [[ ! -z "$hash_mode" ]]; then
         hash_mode_option="-m $hash_mode"
     fi
-    local cmd="hashcat --show $hash_mode_option $hash_file"
+    local cmd="hashcat --show $hash_mode_option $hash_file $hashcat_addition_options"
     #show both, since its unclear if the host has the same version of hashcat as the local machine, so show both
     echo "$cmd"
     if ssh "$host_username@$host_computername" "$cmd"; then
@@ -480,7 +480,7 @@ hashcat_generic() {
     echo "$hash_file found, running hashcat for hash mode $hash_mode"
     dos2unix "$hash_file"
     local hashcat_cmd="hashcat -m $hash_mode $hash_file $hashcat_wordlist $hashcat_rule_option $hashcat_addition_options --force"
-    local hashcat_show_cmd="hashcat --show -m $hash_mode $hash_file"
+    local hashcat_show_cmd="hashcat --show -m $hash_mode $hash_file $hashcat_addition_options"
     echo "$hashcat_cmd"
     if use_host_for_cracking; then
         if scp "$hash_file" "$host_username@$host_computername:~/$hash_file"; then
