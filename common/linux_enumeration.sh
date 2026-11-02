@@ -76,10 +76,15 @@ get_find_folders_with_write_permissions_commands() {
     echo 'find . -type d -perm -002 -print 2>/dev/null'
 }
 
+read_bash_history() {
+    echo 'find /home -name ".bash_history" -exec cat {} \; 2>/dev/null'
+}
+
 get_linux_search_commands() {
     get_ssh_keys_commands
     get_check_text_files_commands
     get_find_folders_with_write_permissions_commands
+    read_bash_history
     echo 'find / -perm -u=s -type f 2>/dev/null'
     echo 'find / -user $(whoami) 2>/dev/null | grep -v "^/proc" | grep -v "^/run"'
 }
