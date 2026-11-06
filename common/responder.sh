@@ -48,6 +48,10 @@ get_responder_ntlm() {
         echo "Target IP not specified, using $target_ip"
     fi
     local ip="$target_ip"
+    if [[ ! -z "$responder_target_ip" ]]; then
+        ip="$responder_target_ip"
+    fi
+    echo "Looking for responder logs for IP $ip and user $user"
     local responder_txt="/usr/share/responder/logs/$response_type-$ip.txt"
     if [ -f "$responder_txt" ]; then
         ntlm_hash=$(cat "$responder_txt" | grep $user | tail -n 1)
