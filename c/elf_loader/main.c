@@ -73,19 +73,6 @@ int main(int argc, char *argv[], char *envp[])
    curl_load_memory(argv[1], &chunk);
    int size = chunk.size;
 
-
-   char *_argv[] = {
-      argv[0],
-      "arg1",
-      "arg2",
-      NULL,
-   };
-
-   char *_env[] = {
-      "HOME=/tmp",
-      NULL,
-   };
-
    printf("main: %p\n", elf_get_symbol(chunk.memory, "main"));
 
    // Run the ELF
