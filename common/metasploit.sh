@@ -57,7 +57,7 @@ prepare_msfvenom() {
     if [[ $payload_platform == "windows" ]] && [[ -z $payload_type ]]; then
         if [[ -z $target_architecture ]] || [[ "$target_architecture" == "x64" ]]; then
             payload_type="windows/x64/shell_reverse_tcp"
-        elif [[ "$target_architecture" == "x86" ]]; then
+        elif [[ "$target_architecture" == "x86" ]] || [[ "$target_architecture" == "Any CPU" ]]; then
             payload_type="windows/shell_reverse_tcp"
         else
             echo "Invalid target architecture for Windows payload: $target_architecture"
@@ -82,8 +82,8 @@ prepare_msfvenom() {
         payload_format=c
         echo "Payload format not specified. Using default: $payload_format"
     fi
-    if [[ $payload_format != "exe" ]]; then
-        payload_exitfunc="thread"  # Default exit function for non-exe payloads
+    if [[ ! -z $payload_format ]]; then
+        echo "Payload format specified: $payload_format"
     fi
 }
 
