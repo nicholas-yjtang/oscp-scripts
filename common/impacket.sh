@@ -90,6 +90,7 @@ run_impacket() {
     echo "going to set cmd options"
     local run_cmd_option=""    
     if [[ ! -z "$run_cmd" ]] && [[ "$run_cmd" == "true" ]]; then
+        echo "Preparing to run command: $cmd"
         if [[ -z "$cmd" ]]; then
             echo "Command must be set when run_cmd is true."
         fi
@@ -110,12 +111,14 @@ run_impacket() {
     echo "target=$target"
     local command_string="${precommand_statements}${proxychain_command}$impacket_command $impacket_command_options $impacket_additional_options_local -no-pass $target"
     echo $command_string \"$run_cmd_option\"
-    if [[ -z $run_cmd_option ]]; then
+    if [[ ! -z "$impacket_generate_command" ]] && [[ "$impacket_generate_command" == "true" ]]; then
+        echo "Generated command: $command_string \"$run_cmd_option\""
+        out_cmd="$command_string"
+    elif [[ -z $run_cmd_option ]]; then
         echo "Running command: $command_string"
         eval $command_string | tee -a $trail_log
     else
         echo "Running command: $command_string \"$run_cmd_option\""
-        #echo ${proxychain_command}$impacket_command $impacket_command_options -no-pass $target \"$run_cmd_option\" 
         eval $command_string \"$run_cmd_option\"  | tee -a $trail_log
     fi
 }
@@ -236,9 +239,14 @@ run_impacket_mssqlclient() {
         echo "Target IP address must be set before running Impacket mssqlclient command."
         return 1
     fi
-    if pgrep -f "mssqlclient.py .*$target_ip"; then
+    if [[ ! -z $sql_cmd ]];then    
+        local escaped_cmd=$(echo "$sql_cmd" | sed -E "s/\"/'/g")
+        escaped_cmd="BEGIN TRANSACTION; $escaped_cmd; COMMIT;"
+        echo "$escaped_cmd" > query.sql
+        impacket_additional_options+=" -file query.sql"
+    elif pgrep -f "mssqlclient.py .*$target_ip"; then
         echo "Impacket MSSQLClient is already running, please stop it first."
-        return 0
+        return 0   
     fi
     run_impacket "impacket-mssqlclient" "$1"
 }
@@ -255,7 +263,10 @@ run_impacket_kerberoast() {
     if [[ -z "$hash_file" ]]; then
         hash_file="hashes.kerberoast"
     fi
-    target_ip=
+    if [[ -z $dc_ip ]]; then
+        echo "Warning, DC IP is not set"
+    fi
+    local target_ip=
     local output_hashes="true"
     run_impacket "impacket-GetUserSPNs" "-request $1"
 }
