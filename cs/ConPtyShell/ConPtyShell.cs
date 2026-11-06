@@ -1545,11 +1545,10 @@ public static class ConPtyShellMainClass
         string RemoteIp = "{host_ip}";
         string RemotePort= "{host_port}";
         string Rows= "{stty_rows}";
-        string Col= "{stty_cols}";     
-        // ignore the args       
+        string Col= "{stty_cols}";             
         if (args.Length == 0)
             args = new string [] { RemoteIp, RemotePort, Rows, Col };
-
+        Console.WriteLine("Initial args: " + string.Join(" ", args));
         string remoteIp = "";
         int remotePort = 0;
         bool upgradeShell = false;
@@ -1577,7 +1576,7 @@ public static class ConPtyShellMainClass
 }
 
 
-public class MainClass
+public class Program
 {
     public static void Main(string[] args)
     {       
