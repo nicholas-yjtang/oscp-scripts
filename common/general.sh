@@ -302,6 +302,9 @@ download_git_mainzip() {
     download_git_genericzip "$1" "$2" "main.zip"
 }
 
+download_git_developmentzip() {
+    download_git_genericzip "$1" "$2" "development.zip"
+}
 download_git_genericzip() {
     local url=$1
     local dir_name=$2
