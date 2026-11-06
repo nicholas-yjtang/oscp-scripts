@@ -46,7 +46,7 @@ run_netexec() {
     fi
     local log_file=""
     if [[ -z $netexec_ignore_logs ]] || [[ $netexec_ignore_logs != "true" ]]; then
-        log_file="netexec_${target_ip}_${netexec_user_options}_${netexec_password_options}_${netexec_additional_options}.log"
+        log_file="netexec_${target_ip}_${netexec_protocol}_${netexec_user_options}_${netexec_password_options}_${netexec_additional_options}.log"
         echo "$log_file"
         log_file=$(echo "$log_file" | sed 's/[^a-zA-Z0-9._-]/_/g')
         log_file="$log_dir/$log_file"
