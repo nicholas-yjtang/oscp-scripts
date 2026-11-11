@@ -2,6 +2,10 @@ using System.Collections;
 using System.Collections.Generic;
 using System;
 using System.Linq;
+using System.Security.Cryptography;
+using System.IO;
+using System.IO.Compression;
+using System.Text;
 
 namespace Injection {
 
@@ -73,7 +77,71 @@ namespace Injection {
                 }
             }
             return encryptedShellcode;
-        }      
+        }
+        public static byte[] CompressAndEncrypt(byte[] plainBytes, string hexKey, string hexIv)
+        {
+            using (Aes aes = CreateAes(hexKey, hexIv))
+            using (MemoryStream outputStream = new MemoryStream())
+            {
+                using (CryptoStream cryptoStream = new CryptoStream(outputStream, aes.CreateEncryptor(), CryptoStreamMode.Write))
+                using (GZipStream gzipStream = new GZipStream(cryptoStream, CompressionMode.Compress))
+                {
+                    gzipStream.Write(plainBytes, 0, plainBytes.Length);
+                }
+                return outputStream.ToArray();
+            }
+        }
 
+        public static byte[] DecryptAndDecompress(byte[] encryptedBytes, string hexKey, string hexIv)
+        {
+            using (Aes aes = CreateAes(hexKey, hexIv))
+            using (MemoryStream inputStream = new MemoryStream(encryptedBytes))
+            using (CryptoStream cryptoStream = new CryptoStream(inputStream, aes.CreateDecryptor(), CryptoStreamMode.Read))
+            using (GZipStream gzipStream = new GZipStream(cryptoStream, CompressionMode.Decompress))
+            using (MemoryStream outputStream = new MemoryStream())
+            {
+                gzipStream.CopyTo(outputStream);
+                return outputStream.ToArray();
+            }
+        }
+
+        // --- STRING WRAPPERS (UTF-8 & BASE64) ---
+
+        public static string CompressAndEncryptString(string plainText, string hexKey, string hexIv)
+        {
+            byte[] plainBytes = Encoding.UTF8.GetBytes(plainText);
+            byte[] encryptedBytes = CompressAndEncrypt(plainBytes, hexKey, hexIv);
+            return Convert.ToBase64String(encryptedBytes);
+        }
+
+        public static string DecryptAndDecompressString(string base64Encrypted, string hexKey, string hexIv)
+        {
+            byte[] encryptedBytes = Convert.FromBase64String(base64Encrypted);
+            byte[] plainBytes = DecryptAndDecompress(encryptedBytes, hexKey, hexIv);
+            return Encoding.UTF8.GetString(plainBytes);
+        }
+
+        private static Aes CreateAes(string hexKey, string hexIv)
+        {
+            Aes aes = Aes.Create();
+            aes.Key = HexStringToBytes(hexKey);
+            aes.IV = HexStringToBytes(hexIv);
+            aes.Mode = CipherMode.CBC;
+            aes.Padding = PaddingMode.PKCS7;
+            return aes;
+        }
+
+        // --- .NET FRAMEWORK HEX HELPER (Replaces Convert.FromHexString) ---
+
+        private static byte[] HexStringToBytes(string hex)
+        {
+            int length = hex.Length;
+            byte[] bytes = new byte[length / 2];
+            for (int i = 0; i < length; i += 2)
+            {
+                bytes[i / 2] = Convert.ToByte(hex.Substring(i, 2), 16);
+            }
+            return bytes;
+        }
     }
 }

