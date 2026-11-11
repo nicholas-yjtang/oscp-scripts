@@ -47,7 +47,7 @@ prepare_msfvenom() {
         host_ip=$(get_host_ip)
     fi
     if [[ -z $payload_output ]]; then
-        payload_output="shellcode.txt"
+        payload_output="shellcode.bin"
         echo "Output file not specified. Using default: $payload_output"
     fi    
     if [[ -z $payload_platform ]]; then
@@ -100,6 +100,12 @@ generate_msfvenom_payload() {
 
 create_msfvenom_csharp() {
     local payload_format="csharp"
-    local payload_output="shellcode.cs"
+    payload_output="shellcode.cs"
+    generate_msfvenom_payload
+}
+
+create_msfvenom_raw() {
+    local payload_format="raw"
+    payload_output="shellcode.bin"
     generate_msfvenom_payload
 }
