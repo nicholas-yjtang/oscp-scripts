@@ -205,8 +205,14 @@ run_impacket_wmiexec() {
         echo "Impacket WMIExec is already running, please stop it first."
         return 0
     fi
+    local wmiexec_shell_type_option
+    if [[ ! -z "$wmiexec_shell_type" ]]; then
+        wmiexec_shell_type_option="-shell-type $wmiexec_shell_type"
+    else
+        wmiexec_shell_type_option="-shell-type powershell"
+    fi
     output_hashes="false"
-    run_impacket "impacket-wmiexec" "$1"
+    run_impacket "impacket-wmiexec $wmiexec_shell_type_option" "$1"
 }
 
 run_impacket_psexec() {
@@ -231,7 +237,13 @@ run_impacket_smbexec() {
         echo "Impacket SMBExec is already running, please stop it first."
         return 0
     fi
-    run_impacket "impacket-smbexec" "$1"
+    local smbexec_shell_type_option
+    if [[ ! -z "$smbexec_shell_type" ]]; then
+        smbexec_shell_type_option="-shell-type $smbexec_shell_type"
+    else
+        smbexec_shell_type_option="-shell-type powershell"
+    fi
+    run_impacket "impacket-smbexec $smbexec_shell_type_option" "$1"
 }
 
 run_impacket_mssqlclient() {
@@ -476,7 +488,7 @@ perform_generic_ticket () {
     username="$target_username_local"
     domain=$target_domain_fqdn
     target_ip=$target_dc
-    run_impacket_psexec
+    run_impacket_psexec ""
 
 
 }
