@@ -12,6 +12,7 @@ download_powerview() {
     fi
     cp /usr/share/windows-resources/powersploit/Recon/PowerView.ps1 PowerView.ps1    
     local windows_download_type="cradle"
+    get_amsi_bypass
     generate_windows_download PowerView.ps1
 }
 
