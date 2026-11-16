@@ -194,3 +194,14 @@ create_DotNetToJScript() {
     generate_windows_download "$target_build_dir/demo.js" "C:\\Windows\\Temp\\demo.js"
     echo "cmd /c \"cscript.exe c:\\Windows\\Temp\\demo.js\""
 }
+
+get_command_hidden_instance() {
+
+    if [[ -z $process_name ]]; then
+        echo "Process name not set"
+        return 1
+    fi
+    output_cmd="Start-Process -WindowStyle Hidden -FilePath $process_name"
+    echo "$output_cmd"
+
+}
