@@ -466,7 +466,15 @@ perform_generic_ticket () {
         target_rid=519
     fi    
     target_domain_sid=$(get_domain_sid "$target_domain_fqdn")
+    if [[ -z $target_domain_sid ]]; then
+        echo "Failed to obtain target domain SID."
+        return 1
+    fi
     domain_sid=$(get_domain_sid "$domain_fqdn")
+    if [[ -z $domain_sid ]]; then
+        echo "Failed to obtain domain SID."
+        return 1
+    fi
     local spn_option=""
     if [[ $target_nthash_type == "referral" ]]; then
         spn_option="-spn \"krbtgt/$target_domain_fqdn\""
