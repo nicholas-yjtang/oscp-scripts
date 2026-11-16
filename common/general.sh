@@ -31,19 +31,23 @@ remove_trailing_backslash() {
     echo "${input%\\}"
 }
 
+trim() {
+    local var="$*"
+    var="${var#"${var%%[![:space:]]*}"}"
+    var="${var%"${var##*[![:space:]]}"}"
+    printf '%s' "$var"
+}
+
 prepare_windows_temp_dir() {
-    local temp_dir_local
-    if [[ -z $temp_dir ]]; then
-        temp_dir_local="C:\\Windows\\Tasks"
-    else
-        temp_dir_local="$temp_dir"
-    fi
-    temp_dir_local=$(remove_trailing_backslash "$temp_dir_local")
-    echo "$temp_dir_local"
+    set_windows_temp_dir
 }
 
 get_windows_temp_dir() {
-    prepare_windows_temp_dir
+    set_windows_temp_dir
+}
+
+create_windows_temp_dir() {
+    set_windows_temp_dir
 }
 
 set_windows_temp_dir() {
@@ -53,6 +57,18 @@ set_windows_temp_dir() {
     if [[ ! -z $temp_dir ]]; then
         temp_dir="${temp_dir%\\}"
     fi
+}
+
+prepend_temp_dir() {
+    local file=$1
+    if [[ ! -z $temp_dir ]]; then
+        if [[ $file == *"$temp_dir"* ]] || [[ $file == *":\\"* ]]; then
+            echo "$file"
+            return 0
+        fi
+        file="$temp_dir\\$file"
+    fi
+    echo "$file"
 }
 
 generate_windows_download() {
@@ -79,6 +95,7 @@ generate_certutil() {
     if [[ -z $outfile ]]; then
         outfile=$file
     fi
+    file=$(prepend_temp_dir "$file")
     if [ -z "$http_ip" ] || [ -z "$http_port" ]; then
         echo "HTTP IP address and port must be set before running certutil."
         return 1
@@ -92,6 +109,7 @@ generate_bitsadmin() {
     if [[ -z $outfile ]]; then
         outfile="$file"
     fi
+    outfile=$(prepend_temp_dir "$outfile")
     if [ -z "$http_ip" ] || [ -z "$http_port" ]; then
         echo "HTTP IP address and port must be set before running bitsadmin."
         return 1
@@ -105,6 +123,7 @@ generate_iwr() {
     if [[ -z $outfile ]]; then
         outfile=$file
     fi
+    outfile=$(prepend_temp_dir "$outfile")
     if [ -z "$http_ip" ] || [ -z "$http_port" ]; then
         echo "HTTP IP address and port must be set before running iwr."
         return 1
@@ -131,6 +150,7 @@ upload_file() {
     if [[ -z $infile ]]; then
         infile=$file
     fi
+    infile=$(prepend_temp_dir "$infile")
     if [ -z "$file" ]; then
         echo "File must be specified for upload."
         return 1
