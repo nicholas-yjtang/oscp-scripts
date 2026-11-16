@@ -147,12 +147,13 @@ get_ssh_local_port_dynamic() {
         local_port=4443
     fi
     if [[ ! -z "$ssh_password" ]]; then
-        echo "sshpass -p $ssh_password ssh -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -N -D $local_ip:$local_port $ssh_username$ssh_domain@$ssh_target -p $ssh_port &"
+        output_cmd="sshpass -p $ssh_password ssh -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -N -D $local_ip:$local_port $ssh_username$ssh_domain@$ssh_target -p $ssh_port &"
     elif [[ ! -z "$identity" ]]; then
-        echo "ssh -i $identity -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -N -D $local_ip:$local_port $ssh_username$ssh_domain@$ssh_target -p $ssh_port &"
+        output_cmd="ssh -i $identity -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -N -D $local_ip:$local_port $ssh_username$ssh_domain@$ssh_target -p $ssh_port &"
     else
-        echo "ssh -v -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -N -D $local_ip:$local_port $ssh_username$ssh_domain@$ssh_target -p $ssh_port"
-    fi         
+        output_cmd="ssh -v -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -N -D $local_ip:$local_port $ssh_username$ssh_domain@$ssh_target -p $ssh_port"
+    fi
+    echo "$output_cmd"
 
 }
 
