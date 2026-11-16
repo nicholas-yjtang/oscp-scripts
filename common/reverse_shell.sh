@@ -112,6 +112,10 @@ is_listener_connected() {
     else
         target_ip=$1
     fi
+    if [[ ! -z $pivot_connected_ip ]]; then
+        echo "Using pivot connected IP: $pivot_connected_ip"
+        target_ip=$pivot_connected_ip
+    fi
     if ss -tpn | grep ":$host_port .*$target_ip"; then
         echo "Listener is connected to $target_ip on port $host_port."
         return 0
