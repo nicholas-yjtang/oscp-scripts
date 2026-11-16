@@ -239,7 +239,11 @@ run_bloodhound_python() {
         echo "Domain controller host is not set. Make sure it is FQDN"
         return 1
     elif [[ ! "$dc_host" =~ \. ]]; then
-        dc_host="$dc_host.$domain"
+        if [[ -z "$domain_fqdn" ]]; then
+            echo "Domain FQDN is not set, cannot construct FQDN for DC host."
+            return 1
+        fi
+        dc_host="$dc_host.$domain_fqdn"
         echo "Domain controller host is not FQDN, using $dc_host as DC host."
     fi
     if [[ -z "$dc_ip" ]]; then
@@ -254,12 +258,12 @@ run_bloodhound_python() {
         echo "Username is not set."
         return 1
     fi
-    if [[ -z "$password" ]] && [[ -z $KRB5CCNAME ]]; then
-        echo "Password is not set and KRB5CCNAME is not set."
+    if [[ -z "$password" ]] && [[ -z $KRB5CCNAME ]] && [[ -z $ntlm_hash ]]; then
+        echo "Password is not set, KRB5CCNAME is not set, and NTLM hash is not set."
         return 1
     fi
-    if [[ -z "$domain" ]]; then
-        echo "Domain is not set."
+    if [[ -z "$domain_fqdn" ]]; then
+        echo "Domain FQDN is not set."
         return 1
     fi   
     PATTERN="*_bloodhound.zip"
@@ -276,11 +280,13 @@ run_bloodhound_python() {
     local command
     if [[ ! -z $KRB5CCNAME ]]; then
         echo "Running BloodHound with Kerberos ticket $KRB5CCNAME"
-        command="KRB5CCNAME=\"$KRB5CCNAME\" ${proxychain_command}python -m bloodhound -dc $dc_host -ns $ns_ip  -u \"$username\" -d \"$domain\" -k -no-pass -c All --zip"
-
+        command="KRB5CCNAME=\"$KRB5CCNAME\" ${proxychain_command}python -m bloodhound -dc $dc_host -ns $ns_ip  -u \"$username\" -d \"$domain_fqdn\" -k -no-pass -c All --zip"
+    elif [[ ! -z $ntlm_hash ]]; then
+        echo "Running BloodHound with NTLM hash for domain $domain_fqdn"
+        command="${proxychain_command}python -m bloodhound -dc $dc_host -ns $ns_ip -u $username -d $domain_fqdn --hashes :${ntlm_hash} -c All --zip"
     else
-        echo "Running BloodHound with username $username and password for domain $domain"
-        command="${proxychain_command}python -m bloodhound -dc $dc_host -ns $ns_ip -u $username -p $password -d $domain -c All --zip"
+        echo "Running BloodHound with username $username and password for domain $domain_fqdn"
+        command="${proxychain_command}python -m bloodhound -dc $dc_host -ns $ns_ip -u $username -p $password -d $domain_fqdn -c All --zip"
     fi
     echo "Executing command: $command"
     eval "$command"
