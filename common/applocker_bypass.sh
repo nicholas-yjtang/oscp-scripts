@@ -332,3 +332,8 @@ create_donut_bypass() {
     sed -i "s/{payload_file}/$payload_file/g" $target_psfile
     generate_iwr_cradle "$target_psfile"
 }
+
+get_applocker_status() {
+    echo "Get-Service -Name AppIDSvc"
+    echo '(Get-AppLockerPolicy -Effective).RuleCollections | Select-Object RuleCollectionType, EnforcementMode'
+}
