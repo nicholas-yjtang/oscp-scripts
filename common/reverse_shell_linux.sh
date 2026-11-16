@@ -158,7 +158,9 @@ get_ruby_reverse_shell() {
 get_twostage_reverse_shell() {
     if [[ -z $cmd ]]; then
         cmd=$(get_bash_reverse_shell)
-        cmd=$(encode_bash_payload "$cmd")
+        if [[ -z $two_stage_option ]] || [[ "$two_stage_option" != *"no_base64"* ]]; then
+            cmd=$(encode_bash_payload "$cmd")
+        fi
     fi
     local shell_name="reverse_shell"
     if [[ ! -z $shell_number ]]; then
