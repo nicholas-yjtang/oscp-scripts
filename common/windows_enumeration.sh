@@ -66,6 +66,7 @@ get_powershell_search_commands() {
     get_powershell_services_command
     get_powershell_scheduled_tasks_command
     get_psconsole_history
+    check_writable_services
 
 }
 
@@ -150,3 +151,7 @@ download_laps_toolkit() {
     echo ". .\\LAPSToolkit.ps1"
 }
 
+check_writable_services() {
+    cp $SCRIPTDIR/../ps1/check_writable_services.ps1 .
+    generate_iwr_cradle "check_writable_services.ps1"
+}
