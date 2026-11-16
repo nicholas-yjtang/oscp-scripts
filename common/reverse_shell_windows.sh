@@ -248,16 +248,19 @@ build_conpty_generic() {
     payload_output="$dll_name"
     payload_file="$dll_name"
     local dll_basename=$(basename "$dll_name")
-    generate_windows_download "$dll_name" "$temp_dir\\$dll_basename"
+    generate_windows_download "$dll_name" "$dll_basename"
 }
 
 build_conpty_dll() {
     local conty_commands="dll"
     build_conpty_generic
+    binary_name=$(basename $payload_output)
+
 }
 build_conpty_exe() {
     local conty_commands="exe"
     build_conpty_generic
+    binary_name=$(basename $payload_output)
 }
 
 create_powershell_interactive_shell_memory() {
