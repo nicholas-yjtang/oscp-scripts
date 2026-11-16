@@ -20,6 +20,7 @@ cat > "$output_file" <<EOF
 EOF
     generate_linux_download "$output_file"
 }
+
 modify_ansible_tasks_ssh() {
 
     if [[ -z $authorized_keys ]]; then
@@ -60,4 +61,32 @@ cat > "$output_file" <<EOF
   become: yes
 EOF
     generate_linux_download "$output_file"
+}
+
+get_ansible_playbook_generic() {
+
+if [[ -z $output_file ]]; then
+    output_file=get_system_info.yml
+    echo "Using default output file: $output_file"
+fi
+cat > "$output_file"  << EOF
+---
+- name: Get system information
+  hosts: all
+  tasks:
+    - name: Display info
+      debug:
+        msg: "System information: {{ ansible_facts }}"
+EOF
+
+}
+
+get_ansible_playbook_shell() {
+    local output_file=get_system_info.yml
+    get_ansible_playbook_generic
+    output_file=modify_tasks_shell.yml
+    modify_ansible_tasks_shell
+    cat "$output_file" >> get_system_info.yml
+    generate_linux_download "get_system_info.yml"
+
 }
