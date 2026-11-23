@@ -316,9 +316,9 @@ get_ntlm_hashes_from_sam_hives() {
     fi
     #replace the hashfile
     if [[ -z "$target_domain" ]]; then
-        hash_file=$dump_file_base.$target_username
+        hash_file=$dump_file_base.sam.$target_username
     else
-        hash_file=$dump_file_base.$target_domain.$target_username
+        hash_file=$dump_file_base.sam.$target_domain.$target_username
     fi
     ntlm_hash=$(cat "$dump_file" | grep $target_username | awk -F':' '{print $4}')
     if [[ -z $ntlm_hash ]]; then
