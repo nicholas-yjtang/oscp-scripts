@@ -1,14 +1,19 @@
-const { exec } = require('child_process');
+const { spawn } = require('child_process');
 
 const command = '{command}';
 
-exec(command, (error, stdout, stderr) => {
-  if (error) {
-    console.error(`Error executing command: ${error.message}`);
-    return;
-  }
-  if (stderr) {
-    console.error(`Command stderr: ${stderr}`);
-  }
-  console.log(`Command output:\n${stdout}`);
+const child = spawn(command, [],  { shell: true });
+
+child.stdout.on('data', (data) => {
+  console.log(`stdout: ${data}`);
+});
+
+child.stderr.on('data', (data) => {
+  console.error(`stderr: ${data}`);
+});
+child.on('error', (error) => {
+  console.error(`Error: ${error}`);
+});
+child.on('close', (code) => {
+  console.log(`child process exited with code ${code}`);
 });
