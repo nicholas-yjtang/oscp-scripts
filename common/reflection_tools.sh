@@ -111,6 +111,7 @@ perform_god_potato_powershell() {
         create_windows_scheduled_task_powershell
         echo "output_cmd: $output_cmd"
         cmd=$(encode_powershell "$output_cmd")
+        echo "Encoded command: $cmd"
     fi
     echo "$download_god_potato"
     echo "Initialize-Assembly-$god_potato_binary_name"
