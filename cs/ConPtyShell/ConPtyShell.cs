@@ -1563,10 +1563,15 @@ public static class ConPtyShellMainClass
         string Rows= "{stty_rows}";
         string Col= "{stty_cols}";   
         Trace.WriteLine("Configured connection: " + RemoteIp + ":" + RemotePort);
-        if (args == null)
-            args = new string[0];
-        if (args.Length == 0)
+        if (args == null || args.Length == 0)
             args = new string [] { RemoteIp, RemotePort, Rows, Col };
+        else
+        {
+            for (int i = 0; i < args.Length; i++)
+            {
+                Trace.WriteLine("Arg " + i + ": |" + args[i] + "|");
+            }
+        }
         Trace.WriteLine("Initial args: " + string.Join(" ", args));
         string remoteIp = "";
         int remotePort = 0;
@@ -1610,7 +1615,12 @@ public class Program
         }
         else 
         {
-            Trace.WriteLine("Running as console with args: " + string.Join(" ", args));
+            string test = string.Join(" ", args);
+            if (test.Trim().Length == 0) {
+                Trace.WriteLine("No arguments provided.");
+                args = new string[0];
+            }
+            Trace.WriteLine("Running as console with args: |" + string.Join(" ", args) + "|");
             Console.Out.Write(ConPtyShellMainClass.ConPtyShellMain(args));
         }
     }
