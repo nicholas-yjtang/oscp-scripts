@@ -274,6 +274,13 @@ get_powershell_interactive_shell_memory() {
 
 }
 
+get_powershell_interactive_shell_injection() {
+    build_conpty_exe
+    local target_binary="$target_build_dir/$output_file"
+    create_donut_bypass
+    cmd="$output_cmd"
+}
+
 create_reverse_shell_with_target_dll() {
     local target_dll=$1
     if [[ -z $target_dll ]]; then
