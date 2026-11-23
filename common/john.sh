@@ -88,6 +88,10 @@ john_ansible_vault() {
         echo "Ansible vault file must be specified."
         return 1
     fi
+    if [[ ! -f "$ansible_vaultfile" ]]; then
+        echo "Ansible vault file does not exist."
+        return 1
+    fi
     if [[ -z "$hash_file" ]]; then
         hash_file="hashes.$ansible_vaultfile"
     fi
@@ -108,8 +112,12 @@ get_ansible_pass() {
     if [[ -z "$ansible_vaultfile" ]]; then
         ansible_vaultfile="extracted.$target_file"
     fi
+    if [[ -z "$vault_key" ]]; then
+        vault_key="ansible_become_pass"
+    fi
+    echo "Extracting ansible vault key: $vault_key"
     awk '
-        /ansible_become_pass:/ {
+        /'"$vault_key"':/ {
             found=1
             next
         }
