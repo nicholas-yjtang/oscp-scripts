@@ -185,3 +185,29 @@ set_gogs_ssh_key() {
     fi
 
 }
+
+configure_git_config() {
+
+    if [[ -z $target_git_user ]]; then
+        target_git_user="git"
+        echo "Using default git user: $target_git_user"
+    fi
+    local config="
+Host $target_hostname
+    Hostname $target_hostname
+    User $target_git_user
+    IdentityFile $PWD/$identity
+    IdentitiesOnly yes
+"
+    echo "$config"
+    if grep -q "Host $target_hostname" ~/.ssh/config; then
+        echo "Host $target_hostname already exists in ~/.ssh/config"
+        return 0
+    fi
+    if [[ ! -z $write_gitconfig ]] && [[ $write_gitconfig == "true" ]]; then
+        echo "$config" >> ~/.ssh/config
+    else
+        echo "Not writing git config to ~/.ssh/config. Assume testing only"
+        echo "$config"
+    fi
+}
