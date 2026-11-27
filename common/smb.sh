@@ -81,10 +81,14 @@ run_smbclient() {
         echo "SMB share is not set, using default share: $smb_share"
     fi
     local smb_authentication=""
+    local domain_option=""
+    if [[ ! -z $domain ]]; then
+        domain_option="$domain/"
+    fi
     if [[ ! -z $username ]] && [[ ! -z $password ]]; then
-        smb_authentication="-U $username%$password"
+        smb_authentication="-U ${domain_option}$username%$password"
     elif [[ ! -z $username ]] && [[ -z $password ]]; then
-        smb_authentication="-U $username --no-pass"
+        smb_authentication="-U ${domain_option}$username --no-pass"
     else
         smb_authentication="-N"
     fi
