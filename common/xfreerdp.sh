@@ -113,3 +113,11 @@ run_xfreerdp() {
         eval "$xfreerdp_command $xfreerdp_options" | tee >(remove_color_to_log >> $trail_log)
     fi
 }
+
+get_enable_rdp_powershell() {
+    echo 'Set-ItemProperty -Path "HKLM:\System\CurrentControlSet\Control\Terminal Server" -Name "fDenyTSConnections" -Value 0'
+    echo 'Enable-NetFirewallRule -DisplayGroup "Remote Desktop"'
+    echo 'New-ItemProperty -Path "HKLM:\System\CurrentControlSet\Control\Lsa" -Name "DisableRestrictedAdmin" -Value 0 -PropertyType DWORD -Force'
+    echo 'Set-Service -Name "TermService" -StartupType Automatic'
+    echo 'Start-Service -Name "TermService"'
+}
