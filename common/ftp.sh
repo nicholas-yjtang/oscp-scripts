@@ -18,7 +18,11 @@ run_ftp() {
         password="anonymous"
         echo "Password not provided, using default password: $password"
     fi
-    local target_url="ftp://$username:$password@$target_ip:$target_port"
+    local domain_option
+    if [[ ! -z $domain ]]; then
+        domain_option="$domain\\"
+    fi
+    local target_url="ftp://${domain_option}$username:$password@$target_ip:$target_port"
     if [[ -z $ftp_commands ]]; then
         echo "No FTP commands provided. Going to be interactive"
         if pgrep -f "ftp ftp://$username:$password@$target_ip:$target_port" > /dev/null; then
