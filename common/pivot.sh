@@ -566,6 +566,13 @@ run_ligolo() {
         sudo /usr/bin/ip tuntap add user $USER mode tun ligolo
         sudo /usr/bin/ip link set ligolo up
     fi
+    if ip -d link show dev ligolo_2nd | grep $USER; then
+        echo "Ligolo 2nd interface already exists."
+    else
+        echo "Creating Ligolo 2nd interface."
+        sudo /usr/bin/ip tuntap add user $USER mode tun ligolo_2nd
+        sudo /usr/bin/ip link set ligolo_2nd up
+    fi
     if pgrep -f "/tmp/proxy -selfcert" > /dev/null; then
         echo "Ligolo proxy is already running."
     else
@@ -699,16 +706,20 @@ perform_pivot_ligolo() {
         ligolo_agent_bypass
     fi
     get_ligolo_proxy_commands
-    if [[ -z $pivot_connected_ip ]]; then
+    if [[ -z $pivot_agent_ip ]]; then
         echo "Pivot agent IP not specified, unable to determine if connected"
         exit 1
     fi
-    echo "pivot_connected_ip: $pivot_connected_ip, ligolo_proxy_port: $ligolo_proxy_port"
+    echo "pivot_agent_ip: $pivot_agent_ip, ligolo_proxy_port: $ligolo_proxy_port"
+    if [[ -z $pivot_connected_ip ]]; then
+        pivot_connected_ip=$pivot_agent_ip
+        echo "Pivot connected IP not specified. Using default agent ip"
+    fi    
     if [[ -z "$ligolo_proxy_port" ]]; then
         echo "Ligolo proxy port not found, unable to determine if connected"
         exit 1
     fi
-    if ss -tpn | grep "$pivot_connected_ip" | grep ":$ligolo_proxy_port"; then
+    if ss -tpn | grep "$pivot_agent_ip" | grep ":$ligolo_proxy_port"; then
         echo "Pivot agent is connected to Ligolo proxy."
     else
         echo "Pivot agent is not connected to Ligolo proxy."
@@ -731,7 +742,8 @@ perform_2nd_pivot() {
     enable_firewall_rule
     get_ligolo_proxy_port
     echo "Target pivot IP: $target_pivot_ip, Target pivot port: $target_pivot_port"
-    echo 'listener_add --addr 0.0.0.0:'"$target_pivot_port --to 127.0.0.1: $ligolo_proxy_port"
+    echo "IMPORTANT, run the following command on the Ligolo proxy to set up the listener:"
+    echo 'listener_add --addr 0.0.0.0:'"$target_pivot_port --to 127.0.0.1:$ligolo_proxy_port"
     ligolo_proxy_port=$target_pivot_port
     local ligolo_double_pivot=true
     ligolo_proxy_host=$target_pivot_ip
@@ -758,4 +770,5 @@ enable_firewall_rule() {
     fi
     echo "Enabling firewall rule. Run it on $target_pivot_ip"
     echo "New-NetFirewallRule -DisplayName 'Allow Ligolo' -Direction Inbound -Action Allow -Protocol TCP -LocalPort $target_pivot_port"
+    echo "sudo iptables -I INPUT 1 -p tcp --dport $target_pivot_port -j ACCEPT"
 }
