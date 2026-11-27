@@ -185,7 +185,9 @@ send_phishing_email() {
 get_default_phising_command() {
     local target_architecture=x86
     local force_download=true
-    local windows_download_type=bitsadmin
+    if [[ -z "$windows_download_type" ]]; then
+        local windows_download_type=bitsadmin
+    fi
     set_powershell_interactive_shell_memory
     get_installutil_bypass_stager
     cmd=$(encode_powershell "$output_cmd")
