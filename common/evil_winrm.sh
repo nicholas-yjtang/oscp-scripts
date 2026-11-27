@@ -13,14 +13,20 @@ run_evil_winrm() {
         echo "Username is not set. Please set it before running"
         return 1        
     fi
-    if [[ -z $domain ]] && [[ -z $domain_fqdn ]]; then
-        echo "Domain is not set. Please set it before running"
-        return 1
+    if [[ ! -z "$KRB5CCNAME" ]]; then
+        if [[ -z $domain ]] && [[ -z $domain_fqdn ]]; then
+            echo "Domain is not set. Please set it before running"
+            return 1
+        fi
+        if [[ -z "$domain" ]]; then
+            domain="$domain_fqdn"
+        fi
     fi
-    if [[ -z "$domain" ]]; then
-        domain="$domain_fqdn"
+    local domain_option
+    if [[ ! -z "$domain" ]]; then
+        domain_option="$domain\\"
     fi
-    username_option="-u $username"
+    username_option="-u ${domain_option}$username"
     local prepend_variables=""
     local password_option=""
     local servicename=""
@@ -32,7 +38,8 @@ run_evil_winrm() {
                 echo "Kerberos ticket is not set. Please set KRB5CCNAME before running"
                 return 1
             else
-                password_option="-r $domain -K $KRB5CCNAME"
+                password_option="-r $domain"
+                prepend_variables="KRB5CCNAME=$KRB5CCNAME "
                 username_option=""
                 servicename=$(klist $KRB5CCNAME | grep -oP "\K[^ ]+(?=/$target_ip)")
                 echo "Using service name: $servicename"
