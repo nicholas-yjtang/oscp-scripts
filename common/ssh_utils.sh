@@ -49,13 +49,12 @@ run_scp() {
     sshpass -p $password scp -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no "$target_file" $username$ssh_domain@$ssh_target:"$target_directory" 2>/dev/null | tee >(remove_color_to_log >> $log_dir/ssh_trail_$ssh_target.log)
 }
 
-run_ssh() {
-    set_ssh_defaults || return 1
-    local command="$1"
+set_ssh_settings() {
+    command="$1"
     if [[ -z "$command" ]] && [[ "$ssh_settings" != *"forced"* ]]; then
         if pgrep -f "ssh .*$username$ssh_domain@$ssh_target" > /dev/null; then
             echo "SSH session is already active"
-            return 0
+            return 1
         fi
     fi
     # instead of using proxy chains, we will use ProxyCommand
@@ -66,6 +65,14 @@ run_ssh() {
         fi
         ssh_options="-o ProxyCommand=\"ncat --proxy-type socks5 --proxy $proxy_target:$proxy_port %h %p\" $ssh_options"
         echo "ssh_options=$ssh_options"
+    fi
+}
+run_ssh() {
+    set_ssh_defaults || return 1
+    local command
+    local ssh_options
+    if ! set_ssh_settings "$1"; then
+        return 1
     fi
     local ssh_command="sshpass -p \"$password\" ssh $ssh_options -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o PreferredAuthentications=password -o PubkeyAuthentication=no '$username'$ssh_domain@$ssh_target -p $ssh_port"
     if [[ -z "$command" ]]; then
@@ -80,21 +87,10 @@ run_ssh() {
 run_ssh_identity() {
     
     set_ssh_defaults || return 1
-    local command="$1"
-    if [[ -z "$command" ]]; then
-        if pgrep -f "ssh .*$username$ssh_domain@$ssh_target" > /dev/null; then
-            echo "SSH session is already active"
-            return 0
-        fi
-    fi
-
-    # instead of using proxy chains, we will use ProxyCommand
-    if [[ ! -z "$use_proxychain" ]] && [[ "$use_proxychain" == "true" ]]; then
-        if [[ -z "$proxy_target" ]] || [[ -z "$proxy_port" ]]; then
-            echo "The proxy target and port must be set for proxy to work"
-            return 1
-        fi
-        ssh_options="-o ProxyCommand=\"ncat --proxy-type socks5 --proxy $proxy_target:$proxy_port  %h %p\" $ssh_options"
+    local command
+    local ssh_options
+    if ! set_ssh_settings "$1"; then
+        return 1
     fi
     local ssh_command="ssh -i $identity $ssh_options -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no $username$ssh_domain@$ssh_target -p $ssh_port"
     echo "$ssh_command"
@@ -106,6 +102,27 @@ run_ssh_identity() {
         eval "$ssh_command" '$command' | tee >(remove_color_to_log >> "$log_dir/ssh_trail_$ssh_target.log")
     fi
 
+}
+
+run_ssh_kerberos() {
+    if [[ -z "$KRB5CCNAME" ]]; then
+        echo "KRB5CCNAME is not set."
+        return 1
+    fi    
+    set_ssh_defaults || return 1
+    local command
+    local ssh_options
+    if ! set_ssh_settings "$1"; then
+        return 1
+    fi
+    local ssh_command="KRB5CCNAME=$KRB5CCNAME ssh -K $ssh_options -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no $username$ssh_domain@$ssh_target -p $ssh_port"
+    if [[ -z "$command" ]]; then
+        echo "$ssh_command"
+        eval "$ssh_command" | tee >(remove_color_to_log >> "$log_dir/ssh_trail_$ssh_target.log")
+    else
+        echo "$ssh_command \"$command\""
+        eval "$ssh_command" '$command' | tee >(remove_color_to_log >> "$log_dir/ssh_trail_$ssh_target.log")
+    fi
 }
 
 get_ssh_command() {
