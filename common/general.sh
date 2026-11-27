@@ -215,6 +215,12 @@ generate_download_linux() {
     generate_linux_download "$1" "$2"
 }
 
+set_linux_temp_dir() {
+    if [ -z "$linux_temp_dir" ]; then
+        linux_temp_dir="/tmp"
+    fi
+}
+
 generate_linux_download() {
     local input_file="$1"
     if [ -z "$input_file" ]; then
@@ -232,7 +238,9 @@ generate_linux_download() {
     else
         output_file="$input_file"
     fi
-
+    if [[ ! -z "$linux_temp_dir" ]]; then
+        output_file="$linux_temp_dir/$output_file"
+    fi
     if [ -z "$http_ip" ] || [ -z "$http_port" ]; then
         echo "HTTP IP or port is not set."
         return 1
@@ -243,9 +251,16 @@ generate_linux_download() {
         return 0
     fi
     local output_option=""
-    output_option="-O \"$output_file\""    
-    echo "wget http://$http_ip:$http_port/$input_file $output_option"
-    echo "curl http://$http_ip:$http_port/$input_file -o \"$output_file\""
+    output_option="-O \"$output_file\""  
+    if [[ -z $download_method ]]; then
+        download_method="wget,curl"
+    fi
+    if [[ $download_method == *"wget"* ]]; then
+        echo "wget http://$http_ip:$http_port/$input_file $output_option"
+    fi
+    if [[ $download_method == *"curl"* ]]; then
+        echo "curl http://$http_ip:$http_port/$input_file -o \"$output_file\""
+    fi
 
 }
 
