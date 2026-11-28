@@ -37,6 +37,7 @@ namespace SQL
                 {
                     Console.Write("> ");
                     query = Console.ReadLine();
+                    if (query == "quit") break;
                     if (string.IsNullOrEmpty(query)) break;
                     execute_query(con, query);
                 }
