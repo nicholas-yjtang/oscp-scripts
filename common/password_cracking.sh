@@ -429,6 +429,24 @@ generate_ntlm_hash() {
     python -c "import impacket.ntlm; import binascii; from impacket.ntlm import compute_nthash; print(binascii.hexlify(compute_nthash('$password')).decode())"
 }
 
+
+generate_aes_kerberos_key() {
+    if [[ -z $domain ]]; then
+        echo "Domain must be set before generating AES Kerberos key."
+        return 1
+    fi
+    if [[ -z $username ]]; then
+        echo "Username must be set before generating AES Kerberos key."
+        return 1
+    fi
+    if [[ -z $password ]]; then
+        echo "Password must be set before generating AES Kerberos key."
+        return 1
+    fi
+    cp $SCRIPTDIR/../python/aesKrbKeyGen.py .
+    python3 aesKrbKeyGen.py -domain "$domain" -user "$username" -pass "$password"
+}
+
 run_gMSADumper() {
     local url="https://github.com/micahvandeusen/gMSADumper/archive/refs/heads/main.zip"
     local gMSADumper_dir="gMSADumper"
