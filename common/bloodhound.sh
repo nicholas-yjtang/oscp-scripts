@@ -276,17 +276,20 @@ run_bloodhound_python() {
             break
         fi
     done
-    
-    local command
+    local dns_option
+    if [[ ! -z "$proxychain_command" ]]; then
+        dns_option="--dns-tcp"
+    fi
+    local command="${proxychain_command}python -m bloodhound -dc $dc_host -ns $ns_ip  -u \"$username\" -d \"$domain_fqdn\" $dns_option -c All --zip"
     if [[ ! -z $KRB5CCNAME ]]; then
         echo "Running BloodHound with Kerberos ticket $KRB5CCNAME"
-        command="KRB5CCNAME=\"$KRB5CCNAME\" ${proxychain_command}python -m bloodhound -dc $dc_host -ns $ns_ip  -u \"$username\" -d \"$domain_fqdn\" -k -no-pass -c All --zip"
+        command="KRB5CCNAME=\"$KRB5CCNAME\" $command -k -no-pass"
     elif [[ ! -z $ntlm_hash ]]; then
         echo "Running BloodHound with NTLM hash for domain $domain_fqdn"
-        command="${proxychain_command}python -m bloodhound -dc $dc_host -ns $ns_ip -u $username -d $domain_fqdn --hashes :${ntlm_hash} -c All --zip"
+        command="$command --hashes :${ntlm_hash}"
     else
         echo "Running BloodHound with username $username and password for domain $domain_fqdn"
-        command="${proxychain_command}python -m bloodhound -dc $dc_host -ns $ns_ip -u $username -p $password -d $domain_fqdn -c All --zip"
+        command="$command -p $password"
     fi
     echo "Executing command: $command"
     eval "$command"
