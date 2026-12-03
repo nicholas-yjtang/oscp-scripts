@@ -23,6 +23,8 @@ add_host() {
     local line_with_host=$(grep -n -E " $test_host( |$)" "$host_file" 2>/dev/null)
     local line_with_ip=$(grep -n -E "^$ip " "$host_file" 2>/dev/null | head -1)
     
+    echo "line_with_host: $line_with_host"
+    echo "line_with_ip: $line_with_ip"
     # Case 1: Neither hostname nor IP exists - add new line
     if [[ -z "$line_with_host" ]] && [[ -z "$line_with_ip" ]]; then
         echo "Adding $host with IP address $ip to $host_file."
@@ -56,10 +58,14 @@ add_host() {
     
     # Case 3: Hostname exists - check if IP matches
     if [[ ! -z "$line_with_host" ]]; then
-        local line_num=$(echo "$line_with_host" | cut -d: -f1)
+        echo "Hostname $host exists in $host_file."
+        local line_num=$(echo "$line_with_host" | tail -n 1 | cut -d: -f1)
+        echo "line_num: $line_num"
         local line_content=$(sed -n "${line_num}p" "$host_file")
+        echo "line_content: $line_content"
         local current_ip=$(echo "$line_content" | awk '{print $1}')
-        
+        echo "current_ip: $current_ip"
+
         if [[ "$current_ip" == "$ip" ]]; then
             # Already correctly configured, just ensure hostname is first
             local other_hosts=$(echo "$line_content" | sed 's/^[^ ]* //' | tr ' ' '\n' | grep -v "^$")
@@ -72,6 +78,13 @@ add_host() {
             
             sudo sed -i "${line_num}s/.*/$new_line/" "$host_file"
             echo "$host with IP address $ip successfully added/updated in $host_file."
+            for other_line in $(echo $line_with_host | cut -d: -f1); do
+                if [[ "$other_line" != "$line_num" ]]; then
+                    #remove the line with the old IP
+                    sudo sed -i "${other_line}d" "$host_file"
+                fi
+            done
+
         else
             # IP mismatch - update IP and move hostname to front
             echo "Host $host already exists with different IP. Updating to $ip."
