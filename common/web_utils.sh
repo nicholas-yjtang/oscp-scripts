@@ -33,29 +33,26 @@ extract_hidden_input() {
         if [[ "$target_form" =~ ^[0-9]+$ ]]; then
             echo "Targeting form number: $target_form" >> $trail_log
             # Target by form number
-            form_content=$(echo "$page" | awk -v target="$target_form" '
-                /<form/ { forms++; if(forms==target) start=1 }
-                start { print }
-                /<\/form>/ { if(start) exit }
-            ')
+            mapfile -d '' -t form_content_array < <(echo "$page" | grep -oPz '(?s)<form[^>]*>.*?</form>')
+            form_content="${form_content_array[$target_form-1]}"
         else
             # Target by form ID or name
-            form_content=$(echo "$page" | awk -v target="$target_form" '
-                /<form[^>]*id="'$target_form'"/ { start=1 }
-                /<form[^>]*name="'$target_form'"/ { start=1 }
-                start { print }
-                /<\/form>/ { if(start) exit }
-            ')
+            form_content=$(echo "$page" | grep -oPz '(?s)<form[^>]*id="'$target_form'"[^>]*>.*?</form>' )
+            if [[ -z "$form_content" ]]; then
+                form_content=$(echo "$page" | grep -oPz '(?s)<form[^>]*name="'$target_form'"[^>]*>.*?</form>' )
+            fi
         fi
     fi
-    
     # Extract all hidden inputs from the form content
-    echo "$form_content" | grep -oE '<input[^>]*type="hidden"[^>]*>' | while read -r input; do
+    echo "$form_content" | grep -oP '<input[^>]*type="hidden"[^>]*>' | while read -r input; do
         name=$(echo "$input" | sed -n 's/.*name="\([^"]*\)".*/\1/p')
         value=$(echo "$input" | sed -n 's/.*value="\([^"]*\)".*/\1/p')
         if [[ -z "$urlencode_values" ]] || [[ "$urlencode_values" == "true" ]]; then
             value=$(urlencode "$value")
         fi       
+        if [[ -z "$urlencode_name" ]] || [[ "$urlencode_name" == "true" ]]; then
+            name=$(urlencode "$name")
+        fi
         if [[ -n "$name" ]]; then
             echo "${name}=${value}"
         fi
@@ -169,7 +166,7 @@ get_post_current_input_from_response() {
 
 extract_current_input_from_response() {
     local response="$1"
-    text_input=$(echo "$response" | grep -oP '<input[^>]*type="text"[^>]*name="([^"]*)"[^>]*>')
+    text_input=$(echo "$response" | grep -oP '<input(?=[^>]*type="text")(?=[^>]*name="([^"]*)")[^>]*>')
     IFS=$'\n'
     local current_text_input=""
     local current_all_inputs=""
@@ -182,12 +179,12 @@ extract_current_input_from_response() {
     done
     current_all_inputs+="$current_text_input"
     local checkbox_input=""
-    checkbox_input=$(echo "$response" | grep -oP '<input[^>]*type="checkbox"[^>]*name="([^"]*)"[^>]*checked="checked"[^>]*>')
+    checkbox_input=$(echo "$response" | grep -oP '<input(?=[^>]*type="checkbox")(?=[^>]*name="([^"]*)")(?=[^>]*checked="checked")[^>]*>')
     checkbox_input=$(echo "$checkbox_input" | grep -oP 'name="\K[^"]*')
     for checkbox in $checkbox_input; do
         current_checkbox_input+="$checkbox=on"$'\n'
     done
-    checkbox_input=$(echo "$response" | grep -oP '<input[^>]*type="checkbox"[^>]*name="([^"]*)"[^>]*>')
+    checkbox_input=$(echo "$response" | grep -oP '<input(?=[^>]*type="checkbox")(?=[^>]*name="([^"]*)")[^>]*>')
     checkbox_input=$(echo "$checkbox_input" | grep -oP 'name="\K[^"]*')
     current_all_inputs+="$current_checkbox_input"
     current_select_input=$(echo "$response" | awk '
@@ -218,8 +215,12 @@ extract_current_input_from_response() {
     for input in $current_all_inputs; do
         name=$(echo "$input" | cut -d= -f1)
         value=$(echo "$input" | cut -d= -f2-)
-        name=$(urlencode "$name")
-        value=$(urlencode "$value")
+        if [[ ! -z $urlencode_name ]] && [[ "$urlencode_name" == "true" ]]; then
+            name=$(urlencode "$name")
+        fi
+        if [[ ! -z $urlencode_value ]] && [[ "$urlencode_value" == "true" ]]; then
+            value=$(urlencode "$value")
+        fi
         current_all_inputs_urlencoded+="$name=$value,"        
     done
     echo "$current_all_inputs_urlencoded"
