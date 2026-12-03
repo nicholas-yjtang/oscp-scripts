@@ -112,6 +112,10 @@ is_listener_connected() {
     else
         target_ip=$1
     fi
+    if ! is_listener_running; then
+        echo "Listener is not running."
+        exit 1
+    fi
     if [[ ! -z $pivot_connected_ip ]]; then
         echo "Using pivot connected IP: $pivot_connected_ip"
         target_ip=$pivot_connected_ip
