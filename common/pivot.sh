@@ -355,6 +355,8 @@ configure_proxychains() {
         echo "Proxychains already configured for $proxy_target:$proxy_port"
     fi
     echo "Proxy configured for $proxy_target:$proxy_port"
+    proxy_option="--proxy $proxy_type://$proxy_target:$proxy_port"
+
 }
 
 configure_proxychains_chisel() {
