@@ -37,9 +37,9 @@ extract_hidden_input() {
             form_content="${form_content_array[$target_form-1]}"
         else
             # Target by form ID or name
-            form_content=$(echo "$page" | grep -oPz '(?s)<form[^>]*id="'$target_form'"[^>]*>.*?</form>' )
+            form_content=$(echo "$page" | grep -oPz '(?s)<form[^>]*id="'$target_form'"[^>]*>.*?</form>' | tr -d "\0")
             if [[ -z "$form_content" ]]; then
-                form_content=$(echo "$page" | grep -oPz '(?s)<form[^>]*name="'$target_form'"[^>]*>.*?</form>' )
+                form_content=$(echo "$page" | grep -oPz '(?s)<form[^>]*name="'$target_form'"[^>]*>.*?</form>' | tr -d "\0") 
             fi
         fi
     fi
