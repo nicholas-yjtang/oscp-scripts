@@ -516,9 +516,11 @@ perform_god_potato() {
         path="."
     fi
     generate_windows_download "god_potato.exe"
-    if [[ ! -z $god_potato_options ]] && [[ god_potato_options == *"powerup"* ]]; then
+    if [[ ! -z $god_potato_options ]] && [[ $god_potato_options == *"powerup"* ]]; then
+        echo "Running GodPotato with powerup option..." >> $trail_log
         output_cmd="\"$path\\god_potato.exe;\" -cmd \"$cmd\""
     else
+        echo "Running GodPotato without powerup option..." >> $trail_log
         output_cmd="$path\\god_potato.exe -cmd \"$cmd\""
     fi
     echo "$output_cmd"
