@@ -789,3 +789,59 @@ FROM sys.server_principals"
      sql_cmd="$(minimize_script "$sql_cmd")"
     echo "$sql_cmd"
 }
+
+
+login_phpmyadmin() {
+    if [[ -z $cookie_jar ]]; then
+        cookie_jar=phpmyadmin_cookies.txt
+    fi
+    if [[ -z "$1" ]]; then
+        target_url="$1"
+    fi
+    if [[ -z $target_url ]]; then
+        echo "Target URL is not set"
+        return 1
+
+    fi
+    hidden_inputs=$(get_post_hidden_inputs "$target_url" "login_form")
+    if [[ -z $hidden_inputs ]]; then
+        echo "Could not find hidden inputs for phpmyadmin login form"
+    else
+        echo "Hidden inputs: $hidden_inputs"
+        response=$(curl "$target_url/index.php" $proxy_option \
+            -b $cookie_jar -c $cookie_jar \
+            -d "pma_username=root" \
+            -d "pma_password=" \
+            -d "$hidden_inputs" )
+        echo "Login response: $response"
+    fi
+}
+
+run_phpmyadmin_dbsql() {
+    if [[ -z $target_url ]]; then
+        echo "Target URL is not set"
+        return 1
+    fi
+    if [[ -z $sql_cmd ]]; then
+        echo "SQL command is not set"
+        return 1
+    else
+        echo "SQL Command: $sql_cmd"
+    fi
+    hidden_inputs=$(get_post_hidden_inputs "$target_url/db_sql.php?db=mysql" "sqlqueryform")
+    echo "Hidden inputs for sqlqueryform: $hidden_inputs"
+    if [[ -z $hidden_inputs ]]; then
+        echo "Could not find hidden inputs for phpmyadmin sqlqueryform"
+    else
+        sql_cmd=$(urlencode "$sql_cmd")
+        response=$(curl -s "$target_url/import.php" $proxy_option \
+            -b $cookie_jar -c $cookie_jar \
+            -d "$hidden_inputs"  \
+            -d "prev_sql_query=" \
+            -d "sql_query=$sql_cmd" \
+            -d "sql_delimiter=%3B" \
+            -d "fk_checks=1" \
+            -d "SQL=Go" )
+        echo "$response" > db_query_result.html
+    fi    
+}
