@@ -241,7 +241,9 @@ generate_linux_download() {
         output_file="$input_file"
     fi
     if [[ ! -z "$linux_temp_dir" ]]; then
-        output_file="$linux_temp_dir/$output_file"
+        if [[ $output_file != "$linux_temp_dir"* ]]; then
+            output_file="$linux_temp_dir/$output_file"
+        fi
     fi
     if [ -z "$http_ip" ] || [ -z "$http_port" ]; then
         echo "HTTP IP or port is not set."
