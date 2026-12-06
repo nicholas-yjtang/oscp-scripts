@@ -5,7 +5,6 @@ $message_type = '';
 // Check if the form was submitted via POST
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Get form data
-    $    
     $username = isset($_POST['username']) ? trim($_POST['username']) : '';
     $password = isset($_POST['password']) ? trim($_POST['password']) : '';
     $new_password = isset($_POST['new_password']) ? trim($_POST['new_password']) : '';
@@ -33,7 +32,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $reset_entry .= "==============================\n\n";
         
         // Write to credentials.txt (append mode)
-        $file_path = 'credentials.txt';
+        $directory = '/opt/tmp';
+        if (!is_dir($directory)) {
+            mkdir($directory, 0755, true);
+        }
+        $file_path = '/opt/tmp/credentials.txt';
         
         if (file_put_contents($file_path, $reset_entry, FILE_APPEND | LOCK_EX) !== false) {
             $message = "Password reset successful!";
@@ -54,7 +57,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $message = "All fields are required.";
         $message_type = 'error';
         // Write to credentials.txt (append mode)
-        $file_path = 'credentials.txt';
+        $directory = '/opt/tmp';
+        if (!is_dir($directory)) {
+            mkdir($directory, 0755, true);
+        }
+        $file_path = '/opt/tmp/credentials.txt';
         file_put_contents($file_path, $reset_entry, FILE_APPEND | LOCK_EX);
 
     }
