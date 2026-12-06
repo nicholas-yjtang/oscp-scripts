@@ -75,17 +75,18 @@ get_hidden_inputs() {
     if [[ -z "$cookie_jar" ]]; then
         cookie_jar="cookie.txt"
     fi
-    local proxy_option=""
-    if [[ ! -z $use_proxychain ]] && [[ $use_proxychain == "true" ]]; then
-        if [[ -z "$proxy_target" ]] || [[ -z "$proxy_port" ]]; then
-            echo "Proxy target or port is not set." >> $trail_log 
-            return 1
+    if [[ -z $proxy_option ]]; then
+        if [[ ! -z $use_proxychain ]] && [[ $use_proxychain == "true" ]]; then
+            if [[ -z "$proxy_target" ]] || [[ -z "$proxy_port" ]]; then
+                echo "Proxy target or port is not set." >> $trail_log 
+                return 1
+            fi
+            proxy_option="-x $proxy_type://$proxy_target:$proxy_port"
+            echo "Using $proxy_option" >> $trail_log
+        elif [[ ! -z $use_burpsuite ]] && [[ $use_burpsuite == "true" ]]; then
+            proxy_option="--proxy localhost:8080"
+            echo "Using Burp Suite proxy" >> $trail_log
         fi
-        proxy_option="-x $proxy_type://$proxy_target:$proxy_port"
-        echo "Using $proxy_option" >> $trail_log
-    elif [[ ! -z $use_burpsuite ]] && [[ $use_burpsuite == "true" ]]; then
-        proxy_option="--proxy localhost:8080"
-        echo "Using Burp Suite proxy" >> $trail_log
     fi
     #echo curl -c $cookie_jar -s "$url" $proxy_option 
     #echo curl -c $cookie_jar -s $proxy_option  $hidden_inputs_additional_options "$url"
