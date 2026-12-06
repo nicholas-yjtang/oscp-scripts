@@ -65,6 +65,11 @@ is_listener_running() {
         echo "Listener is running on port $host_port."
         return 0
     else
+        running=$(pgrep -f "msfconsole.*LPORT $host_port")
+        if [[ $running ]]; then
+            echo "Listener is running on port $host_port."
+            return 0
+        fi
         echo "No listener is running on port $host_port."
         return 1
     fi
