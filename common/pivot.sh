@@ -4,7 +4,9 @@ SCRIPTDIR=$(dirname "${BASH_SOURCE[0]}")
 source $SCRIPTDIR/network.sh
 
 get_chisel() {
-    local chisel_file=$1
+    if [[ ! -z "$1" ]]; then
+        chisel_file="$1"
+    fi
     if [[ -z "$chisel_file" ]]; then
         chisel_file="windows_amd64"        
     fi
@@ -41,10 +43,11 @@ compile_chisel() {
         chisel_version="1.12.0"
     fi
     echo "Compiling chisel with Go version: $go_version and Chisel version: $chisel_version"
-    chisel_file="chisel"
+    if [[ -z $chisel_file ]] || [[ $chisel_file == *"exe"* ]] || [[ $chisel_file == *"dll"* ]]; then
+        chisel_file="chisel"
+    fi
     local chisel_additional_options="-o $chisel_file ." 
     local go_build="go build"
-    echo "chisel_windows: $chisel_windows"
     if [[ ! -z "$chisel_windows" && "$chisel_windows" == "true" ]]  || [[ ! -z "$chisel_type" && "$chisel_type" == "windows" ]]; then
         echo "Building chisel for Windows..."
         env_options="-e GOOS=windows -e GOARCH=amd64"
@@ -66,7 +69,7 @@ compile_chisel() {
         backup_go_file="chisel-$chisel_version/main.go.bak"
         go_build="go mod tidy && go build"
     fi  
-    echo "Chisel file: $chisel_file"
+    echo "Inside compilation, chisel_file: $chisel_file"
     if [[ -f "$chisel_file" ]]; then
         echo "Chisel binary already exists, skipping compilation."
         return 1
@@ -92,6 +95,7 @@ compile_chisel() {
     echo "$docker_cmd"
     eval $docker_cmd
     cp chisel-$chisel_version/${chisel_file} $chisel_file
+    echo "Chisel compilation finished, chisel_file: $chisel_file"
 }
 
 set_chisel_winlib_go() {
@@ -142,7 +146,7 @@ stop_chisel_server() {
 
 get_kill_chisel_command(){
     local cmd=""
-    if [[ ! -z "$chisel_windows" ]] && [[ "$chisel_windows" == "true" ]] ; then
+    if [[ ! -z "$chisel_windows" && "$chisel_windows" == "true" ]] || [[ ! -z "$chisel_type" && "$chisel_type" == "windows" ]] ; then
         cmd="Get-Process -Name chisel.exe | Stop-Process -Force;"
     else
         cmd="pkill -f 'chisel client'; pkill -f 'chisel server'"
@@ -154,8 +158,8 @@ get_chisel_server_command() {
     if [[ -z $chisel_windows_folder_path ]]; then
         chisel_windows_folder_path='C:\Windows\Temp\'
     fi
-    local chisel_file="chisel"
-    if [[ ! -z "$chisel_windows" ]] && [[ "$chisel_windows" == "true" ]] ; then
+    chisel_file="chisel"
+    if [[ ! -z "$chisel_server_os" ]] && [[ "$chisel_server_os" == "windows" ]] ; then
         chisel_file=$chisel_windows_folder_path'chisel.exe'
         generate_windows_download "chisel.exe" "$chisel_file"
         if [[ -z $chisel_powershell ]]; then
@@ -190,22 +194,27 @@ get_chisel_client_commands() {
     if [ ! -z "$chisel_client_options" ]; then
         chisel_client_options+=" "
     fi
-    local chisel_file="chisel"
+    if [[ -z "$chisel_file" ]]; then
+        chisel_file="chisel"
+    fi
+    echo "Inside get_chisel_client_commands, Chisel file: $chisel_file"
     set_windows_temp_dir
+    set_linux_temp_dir
+    local chisel_file_local
     if [[ -z $chisel_windows_folder_path ]]; then
         chisel_windows_folder_path="$temp_dir\\"
     fi
-    if [[ ! -z "$chisel_windows" ]] && [[ "$chisel_windows" == "true" ]] ; then
-        chisel_file=$chisel_windows_folder_path'chisel.exe'
-        generate_windows_download "chisel.exe" "$chisel_file"
+    if [[ ! -z "$chisel_windows" && "$chisel_windows" == "true" ]]  || [[ ! -z "$chisel_type" && "$chisel_type" == "windows" ]]; then
+        chisel_file_local=${chisel_windows_folder_path}${chisel_file}
+        generate_windows_download "$chisel_file"
         if [[ -z $chisel_powershell ]]; then
             chisel_powershell=true
         fi
     else
         chisel_powershell=false
-        generate_linux_download "chisel" "$chisel_file"
-        echo "chmod a+x $chisel_file"
-        chisel_file="./"$chisel_file
+        local chisel_file_local=$linux_temp_dir/$chisel_file
+        generate_linux_download "$chisel_file"
+        echo "chmod a+x $chisel_file_local"
     fi
     if [[ -z "$chisel_server_ip" ]]; then
         if pgrep -f "chisel server" > /dev/null; then
@@ -274,13 +283,13 @@ get_chisel_client_commands() {
             echo "$command"
             return 0
         elif [[ ! -z "$chisel_windows" ]] && [[ "$chisel_windows" == "true" ]] ; then
-            echo "cmd /c 'start /b  $chisel_file client $chisel_server_ip:$chisel_server_port $chisel_client_options';"
+            echo "cmd /c 'start /b  $chisel_file_local client $chisel_server_ip:$chisel_server_port $chisel_client_options';"
             return 0
         else
             chisel_client_options+=" &"
         fi
     fi
-    local final_command="$chisel_file client $chisel_server_ip:$chisel_server_port $chisel_client_options"
+    local final_command="$chisel_file_local client $chisel_server_ip:$chisel_server_port $chisel_client_options"
     echo "$final_command" >> $log_dir/chisel.log
     echo "$final_command"
     client_chisel_command="$final_command"
@@ -427,19 +436,28 @@ run_chisel_command_psexec() {
 
 compile_and_start_chisel_server() {
     echo "Compiling and starting chisel server..."
-    compile_chisel >> $log_dir/chisel.log 2>&1
-    if [[ -z $chisel_windows ]]; then
-        chisel_windows=true
+    compile_chisel > >(tee -a $log_dir/chisel.log) 2>&1
+    if [[ -z $chisel_client_os ]]; then
+        chisel_type="windows"
         echo "Chisel Windows build is enabled."
+    else
+        chisel_type="$chisel_client_os"
+        echo "Chisel $chisel_client_os build is enabled."
     fi
-    compile_chisel >> $log_dir/chisel.log 2>&1
-    start_chisel_server >> $log_dir/chisel.log 2>&1
-
+    if [[ ! -z $chisel_client_chisel_file ]]; then
+        chisel_file=$chisel_client_chisel_file
+    fi
+    if [[ ! -z $chisel_client_env_options ]]; then
+        local env_options=$chisel_client_env_options
+    fi
+    echo "Compiling chisel client"
+    compile_chisel > >(tee -a $log_dir/chisel.log) 2>&1
+    start_chisel_server 2>&1 | tee -a $log_dir/chisel.log
 }
 
 configure_chisel_client() {
     get_chisel_client_commands
-    chisel_command=$(get_chisel_client_commands)
+    chisel_command=$client_chisel_command
     if ! is_chisel_client_connected; then
         echo "Chisel client is not connected. Trying to connect..."
         run_chisel_command_psexec
