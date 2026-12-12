@@ -147,7 +147,7 @@ get_ssh_local_port_forwarding() {
         local_ip=0.0.0.0
     fi    
     if [[ ! -z "$ssh_password" ]]; then
-        echo "sshpass -p $ssh_password ssh -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -N -L $local_ip:$local_port:$remote_ip:$remote_port $ssh_username$ssh_domain@$ssh_target -p $ssh_port &"
+        echo "sshpass -p '$ssh_password' ssh -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -N -L $local_ip:$local_port:$remote_ip:$remote_port $ssh_username$ssh_domain@$ssh_target -p $ssh_port &"
     elif [[ ! -z "$identity" ]]; then
         echo "ssh -i $identity -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -N -L $local_ip:$local_port:$remote_ip:$remote_port $ssh_username$ssh_domain@$ssh_target -p $ssh_port"
     else
