@@ -22,14 +22,14 @@ run_ftp() {
     if [[ ! -z $domain ]]; then
         domain_option="$domain\\"
     fi
-    local target_url="ftp://${domain_option}$username:$password@$target_ip:$target_port"
+    local target_url="ftp://${domain_option}$username:$(urlencode "$password")@$target_ip:$target_port"
     if [[ -z $ftp_commands ]]; then
         echo "No FTP commands provided. Going to be interactive"
-        if pgrep -f "ftp ftp://$username:$password@$target_ip:$target_port" > /dev/null; then
+        if pgrep -f "ftp ftp://$username:$(urlencode "$password")@$target_ip:$target_port" > /dev/null; then
             echo "FTP session is already active"
             return 0
         else
-            echo "ftp $target_url"
+            echo "ftp ftp://$username:$(urlencode "$password")@$target_ip:$target_port"
             ftp $target_url | tee >(remove_color_to_log >> "$log_dir/ftp_$target_ip.log")
         fi
     else
